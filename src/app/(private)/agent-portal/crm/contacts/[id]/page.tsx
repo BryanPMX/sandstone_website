@@ -1,4 +1,6 @@
+import { ContactAutomationLink } from "@/components/automation/ContactAutomationLink";
 import Link from "next/link";
+import { ContactCommunicationLinks } from "@/components/communications/ContactCommunicationLinks";
 import { notFound } from "next/navigation";
 import { requireAgentSession } from "@/lib/supabase/agent-session";
 
@@ -191,6 +193,12 @@ export default async function AgentContactDetailPage({
                     </p>
                 )}
             </header>
+
+            <ContactCommunicationLinks
+                role="agent"
+                contactId={id}
+            />
+      <ContactAutomationLink role="agent" />
 
             <section className="grid gap-4 sm:grid-cols-3">
                 {[

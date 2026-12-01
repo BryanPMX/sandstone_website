@@ -1,3 +1,5 @@
+import { Workflow as AutomationNavIcon } from "lucide-react";
+import { MessagesSquare as CommunicationNavIcon } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -20,6 +22,16 @@ export const metadata: Metadata = {
 };
 
 const navigation = [
+  {
+    name: "Automation",
+    href: "/owner-portal/automation",
+    icon: AutomationNavIcon,
+  },
+  {
+    label: "Communications",
+    href: "/owner-portal/communications",
+    icon: CommunicationNavIcon,
+  },
   {
     label: "CRM",
     href: "/owner-portal/crm",

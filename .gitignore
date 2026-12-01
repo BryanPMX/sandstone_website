@@ -41,3 +41,7 @@ coverage
 
 # Turbo
 .turbo
+# Safe communication configuration example
+!.env.communications.example
+
+!.env.automation.example

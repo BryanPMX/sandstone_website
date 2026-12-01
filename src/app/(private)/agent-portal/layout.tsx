@@ -1,3 +1,5 @@
+import { Workflow as AutomationNavIcon } from "lucide-react";
+import { MessagesSquare as CommunicationNavIcon } from "lucide-react";
 import UnreadCounts from "./UnreadCounts";
 import { Bell as AgentBell, ListTodo as AgentTasksIcon, CalendarDays as AgentCalendarIcon, Settings as AgentSettingsIcon } from "lucide-react";
 import { MessageSquare as AgentMessageIcon } from "lucide-react";
@@ -17,6 +19,16 @@ export const metadata: Metadata = {
 };
 
 const navigation = [
+  {
+    label: "Automation",
+    href: "/agent-portal/automation",
+    icon: AutomationNavIcon,
+  },
+  {
+    label: "Communications",
+    href: "/agent-portal/communications",
+    icon: CommunicationNavIcon,
+  },
   { label: "CRM", href: "/agent-portal/crm", icon: Users },
   { label: "Dashboard", href: "/agent-portal", icon: LayoutDashboard },
   { label: "Clients", href: "/agent-portal/clients", icon: Users },

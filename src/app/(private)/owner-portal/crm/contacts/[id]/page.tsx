@@ -1,4 +1,6 @@
+import { ContactAutomationLink } from "@/components/automation/ContactAutomationLink";
 import Link from "next/link";
+import { ContactCommunicationLinks } from "@/components/communications/ContactCommunicationLinks";
 import { notFound } from "next/navigation";
 import { requireOwnerSession } from "@/lib/supabase/owner-session";
 import { requireOwnerAdmin } from "@/lib/supabase/owner-admin";
@@ -172,6 +174,12 @@ export default async function ContactProfilePage({
                     ))}
                 </div>
             </header>
+
+            <ContactCommunicationLinks
+                role="owner"
+                contactId={id}
+            />
+      <ContactAutomationLink role="owner" />
 
             <ResultMessage result={result} />
 
