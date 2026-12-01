@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { RequestShowingForm } from "@/components/properties/RequestShowingForm";
 import Script from "next/script";
 import { getTurnstileSiteKey } from "@/config";
 import { ChevronRight } from "lucide-react";
@@ -458,6 +459,13 @@ export default async function ListingPage({ params, searchParams }: PageProps) {
                   </Link>
                 </div>
               </article>
+
+              <RequestShowingForm
+                key={property.routeId}
+                listingId={property.routeId}
+                sparkId={property.sparkId ?? undefined}
+                source={property.sparkSource ?? undefined}
+              />
 
               <ListingInquiryCard
                 listingTitle={property.title}

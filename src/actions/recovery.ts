@@ -5,11 +5,15 @@ import { z } from "zod";
 import {
   createRecoveryClient,
   getAuthorizedRecoveryClient,
+  getVerifiedRecoveryIdentity,
   clearRecoveryStorage,
   RECOVERY_ORIGIN,
 } from "@/lib/supabase/recovery";
 
-import { clearRecoveryAuthorization } from "@/lib/supabase/recovery-authorization";
+import {
+  clearRecoveryAuthorization,
+  consumeRecoveryAuthorization,
+} from "@/lib/supabase/recovery-authorization";
 
 type RecoveryState = {
   success: boolean;
@@ -105,6 +109,24 @@ export async function resetPasswordAction(
   }
 
   try {
+    const identity = await getVerifiedRecoveryIdentity(supabase);
+
+    if (
+      !identity ||
+      !(await consumeRecoveryAuthorization(
+        identity.userId,
+        identity.sessionId,
+      ))
+    ) {
+      return {
+        success: false,
+        message:
+          "Your recovery session is invalid or expired. Please request a new password reset link.",
+      };
+    }
+
+    await clearRecoveryAuthorization();
+
     const { error } = await supabase.auth.updateUser({
       password: parsed.data.password,
     });
@@ -113,7 +135,7 @@ export async function resetPasswordAction(
       return {
         success: false,
         message:
-          "Unable to reset your password. Try a different password or request a new recovery link.",
+          "Unable to reset your password. Please request a new recovery link.",
       };
     }
   } catch {

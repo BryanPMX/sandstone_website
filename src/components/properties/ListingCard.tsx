@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SavePropertyButton } from "./SavePropertyButton";
 import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -112,6 +113,7 @@ export function ListingCard({
 
   return (
     <>
+      <div className="relative">
       <Link
         href={detailHref}
         onClick={handleClick}
@@ -163,6 +165,16 @@ export function ListingCard({
           )}
         </div>
       </Link>
+
+      {!/^demo-/i.test(property.routeId) && (
+        <SavePropertyButton
+          key={property.routeId}
+          listingId={property.routeId}
+          sparkId={property.sparkId ?? undefined}
+          source={property.sparkSource ?? undefined}
+        />
+      )}
+      </div>
 
       {showOverlay && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[color:rgba(248,246,243,0.82)] backdrop-blur-md">
