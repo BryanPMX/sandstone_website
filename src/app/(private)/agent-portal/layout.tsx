@@ -1,3 +1,4 @@
+import { BarChart3 as AnalyticsNavIcon } from "lucide-react";
 import { Workflow as AutomationNavIcon } from "lucide-react";
 import { MessagesSquare as CommunicationNavIcon } from "lucide-react";
 import UnreadCounts from "./UnreadCounts";
@@ -19,6 +20,11 @@ export const metadata: Metadata = {
 };
 
 const navigation = [
+  {
+    label: "My Analytics",
+    href: "/agent-portal/analytics",
+    icon: AnalyticsNavIcon,
+  },
   {
     label: "Automation",
     href: "/agent-portal/automation",
