@@ -289,9 +289,9 @@ export function SiteHeader({
 
       <div
         className={cn(
-          "mx-auto flex w-full max-w-7xl flex-col px-4 lg:flex-row lg:px-6",
+          "mx-auto flex w-full max-w-[1440px] flex-col px-4 lg:flex-row lg:px-6",
           isHeroHeader
-            ? "py-3 lg:h-28 lg:items-start lg:pt-3"
+            ? "py-3 lg:h-[132px] lg:items-start lg:pt-3"
             : "py-3 lg:h-[92px] lg:py-1",
         )}
       >
@@ -350,7 +350,7 @@ export function SiteHeader({
         <div
           className={cn(
             "hidden w-full lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-            isHeroHeader ? "items-start" : "items-center",
+            isHeroHeader ? "items-start -translate-x-3" : "items-center",
           )}
         >
           {showLeadCenteredDesktopNav ? (
@@ -542,13 +542,13 @@ export function SiteHeader({
             <>
               <nav
                 aria-label="Primary left"
-                className="justify-self-end pr-3 xl:pr-10"
+                className="justify-self-end pr-3 xl:pr-5"
               >
                 <ul
                   className={cn(
-                    "flex items-center gap-3 xl:gap-7",
+                    "flex items-center gap-3 xl:gap-5",
                     isLeadHeader && "gap-2",
-                    isHeroHeader ? "pt-1" : "pt-0",
+                    isHeroHeader ? "pt-3" : "pt-0",
                   )}
                 >
                   {desktopLeftNav.map((item) => {
@@ -569,7 +569,7 @@ export function SiteHeader({
                             className={cn(
                               isLeadHeader
                                 ? "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--sandstone-sand-gold)]/45 bg-[var(--sandstone-sand-gold)]/8 px-3 py-2 text-[11px] font-light uppercase tracking-[0.06em] text-[var(--sandstone-sand-gold)] transition hover:border-[var(--sandstone-sand-gold)]/70 hover:bg-[var(--sandstone-sand-gold)]/18 hover:text-white xl:px-4 xl:text-[12px]"
-                                : "inline-flex items-center gap-1 whitespace-nowrap text-[16px] font-medium tracking-[0.01em] text-white transition-all duration-200 hover:text-white/50 hover:underline hover:decoration-white/50 hover:decoration-2 hover:underline-offset-8 xl:text-[18px]",
+                                : "inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-medium tracking-[0.01em] text-white transition-colors duration-200 hover:text-[var(--sandstone-sand-gold)] xl:text-[15px]",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)]",
                             )}
                           >
@@ -595,7 +595,7 @@ export function SiteHeader({
                           className={cn(
                             isLeadHeader
                               ? "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--sandstone-sand-gold)]/45 bg-[var(--sandstone-sand-gold)]/8 px-3 py-2 text-[11px] font-light uppercase tracking-[0.06em] text-[var(--sandstone-sand-gold)] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:-translate-y-px hover:border-[var(--sandstone-sand-gold)]/70 hover:bg-[var(--sandstone-sand-gold)]/18 hover:text-white xl:px-4 xl:text-[12px]"
-                              : "whitespace-nowrap text-[16px] font-medium tracking-[0.01em] text-white transition-all duration-200 hover:text-white/50 hover:underline hover:decoration-white/50 hover:decoration-2 hover:underline-offset-8 xl:text-[18px]",
+                              : "whitespace-nowrap text-[13px] font-medium tracking-[0.01em] text-white transition-colors duration-200 hover:text-[var(--sandstone-sand-gold)] xl:text-[15px]",
                             isLeadHeader &&
                               isActiveNavItem(item.href) &&
                               "border-[var(--sandstone-sand-gold)] bg-[var(--sandstone-sand-gold)] text-[var(--sandstone-navy)] hover:text-[var(--sandstone-navy)]",
@@ -630,7 +630,7 @@ export function SiteHeader({
                     className={cn(
                       "relative shrink-0",
                       isHeroHeader
-                        ? "h-[118px] w-[170px]"
+                        ? "h-[108px] w-[150px] xl:h-[118px] xl:w-[170px]"
                         : isLeadHeader
                           ? "h-[110px] w-[165px]"
                           : "h-[86px] w-[130px]",
@@ -668,7 +668,7 @@ export function SiteHeader({
                   className={cn(
                     "shrink-0",
                     isHeroHeader
-                      ? "h-[118px] w-[170px]"
+                      ? "h-[108px] w-[150px] xl:h-[118px] xl:w-[170px]"
                       : isLeadHeader
                         ? "h-[110px] w-[165px]"
                         : "h-[86px] w-[130px]",
@@ -678,13 +678,13 @@ export function SiteHeader({
 
               <nav
                 aria-label="Primary right"
-                className="justify-self-start pl-3 xl:pl-10"
+                className="justify-self-start pl-3 xl:pl-5"
               >
                 <ul
                   className={cn(
-                    "flex items-center gap-3 xl:gap-7",
+                    "flex items-center gap-3 xl:gap-5",
                     isLeadHeader && "gap-2",
-                    isHeroHeader ? "pt-1" : "pt-0",
+                    isHeroHeader ? "pt-3" : "pt-0",
                   )}
                 >
                   {desktopRightNav.map((item) => {
@@ -705,7 +705,7 @@ export function SiteHeader({
                             className={cn(
                               isLeadHeader
                                 ? "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--sandstone-sand-gold)]/45 bg-[var(--sandstone-sand-gold)]/8 px-3 py-2 text-[11px] font-light uppercase tracking-[0.06em] text-[var(--sandstone-sand-gold)] transition hover:border-[var(--sandstone-sand-gold)]/70 hover:bg-[var(--sandstone-sand-gold)]/18 hover:text-white xl:px-4 xl:text-[12px]"
-                                : "inline-flex items-center gap-1 whitespace-nowrap text-[16px] font-medium tracking-[0.01em] text-white transition-all duration-200 hover:text-white/50 hover:underline hover:decoration-white/50 hover:decoration-2 hover:underline-offset-8 xl:text-[18px]",
+                                : "inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-medium tracking-[0.01em] text-white transition-colors duration-200 hover:text-[var(--sandstone-sand-gold)] xl:text-[15px]",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)]",
                             )}
                           >
@@ -742,7 +742,7 @@ export function SiteHeader({
                             className={cn(
                               isLeadHeader
                                 ? "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--sandstone-sand-gold)]/45 bg-[var(--sandstone-sand-gold)]/8 px-3 py-2 text-[11px] font-light uppercase tracking-[0.06em] text-[var(--sandstone-sand-gold)] transition hover:border-[var(--sandstone-sand-gold)]/70 hover:bg-[var(--sandstone-sand-gold)]/18 hover:text-white xl:px-4 xl:text-[12px]"
-                                : "inline-flex items-center gap-1 whitespace-nowrap text-[16px] font-medium tracking-[0.01em] text-white transition-all duration-200 hover:text-white/50 hover:underline hover:decoration-white/50 hover:decoration-2 hover:underline-offset-8 xl:text-[18px]",
+                                : "inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-medium tracking-[0.01em] text-white transition-colors duration-200 hover:text-[var(--sandstone-sand-gold)] xl:text-[15px]",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)]",
                             )}
                           >
@@ -779,7 +779,7 @@ export function SiteHeader({
                             className={cn(
                               isLeadHeader
                                 ? "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--sandstone-sand-gold)]/45 bg-[var(--sandstone-sand-gold)]/8 px-3 py-2 text-[11px] font-light uppercase tracking-[0.06em] text-[var(--sandstone-sand-gold)] transition hover:border-[var(--sandstone-sand-gold)]/70 hover:bg-[var(--sandstone-sand-gold)]/18 hover:text-white xl:px-4 xl:text-[12px]"
-                                : "inline-flex items-center gap-1 whitespace-nowrap text-[16px] font-medium tracking-[0.01em] text-white transition-all duration-200 hover:text-white/50 hover:underline hover:decoration-white/50 hover:decoration-2 hover:underline-offset-8 xl:text-[18px]",
+                                : "inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-medium tracking-[0.01em] text-white transition-colors duration-200 hover:text-[var(--sandstone-sand-gold)] xl:text-[15px]",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)]",
                             )}
                           >
@@ -806,7 +806,7 @@ export function SiteHeader({
                           className={cn(
                             isLeadHeader
                               ? "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--sandstone-sand-gold)]/45 bg-[var(--sandstone-sand-gold)]/8 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--sandstone-sand-gold)] transition hover:border-[var(--sandstone-sand-gold)]/70 hover:bg-[var(--sandstone-sand-gold)]/18 hover:text-white xl:px-4 xl:text-[12px]"
-                              : "whitespace-nowrap text-[16px] font-medium tracking-[0.01em] text-white transition-all duration-200 hover:text-white/50 hover:underline hover:decoration-white/50 hover:decoration-2 hover:underline-offset-8 xl:text-[18px]",
+                              : "whitespace-nowrap text-[13px] font-medium tracking-[0.01em] text-white transition-colors duration-200 hover:text-[var(--sandstone-sand-gold)] xl:text-[15px]",
                             isLeadHeader &&
                               isActiveNavItem(item.href) &&
                               "border-[var(--sandstone-sand-gold)] bg-[var(--sandstone-sand-gold)] text-[var(--sandstone-navy)] hover:text-[var(--sandstone-navy)]",
