@@ -1,3 +1,4 @@
+import { Database as MigrationNavIcon } from "lucide-react";
 import { BarChart3 as AnalyticsNavIcon } from "lucide-react";
 import { Workflow as AutomationNavIcon } from "lucide-react";
 import { MessagesSquare as CommunicationNavIcon } from "lucide-react";
@@ -23,6 +24,11 @@ export const metadata: Metadata = {
 };
 
 const navigation = [
+  {
+    label: "Data Migration",
+    href: "/owner-portal/migration",
+    icon: MigrationNavIcon,
+  },
   {
     label: "Analytics",
     href: "/owner-portal/analytics",
