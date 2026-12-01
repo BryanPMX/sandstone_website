@@ -3,6 +3,9 @@ import Link from "next/link";
 import { AssignedAgentCard } from "@/components/portal/AssignedAgentCard";
 import { getPortalProfile } from "@/lib/supabase/profile";
 import { getClientJourney } from "@/lib/supabase/journey";
+import { getDocumentCount } from "@/lib/supabase/documents";
+import { getUnreadMessageCount } from "@/lib/supabase/communication";
+import RecentActivity from "./RecentActivity";
 import { getSavedPropertyCount } from "@/lib/supabase/saved-properties";
 import { getUpcomingShowingCount, getPendingShowingCount } from "@/lib/supabase/showings";
 import {
@@ -11,9 +14,7 @@ import {
   Heart,
   CalendarDays,
   MessageSquare,
-  Search,
   FolderClosed,
-  Bell,
   AlertCircle,
   MapPin,
 } from "lucide-react";
@@ -60,12 +61,16 @@ const discovery = [
 
 export default async function PortalPage() {
   const profile = await getPortalProfile();
-  const [savedPropertyCount, upcomingShowingCount, pendingShowingCount] =
-    await Promise.all([
-      getSavedPropertyCount().catch(() => null),
-      getUpcomingShowingCount().catch(() => null),
-      getPendingShowingCount().catch(() => null),
-    ]);
+  const [
+    savedPropertyCount,
+    upcomingShowingCount,
+    pendingShowingCount,
+    documentCount, unreadMessageCount] = await Promise.all([
+    getSavedPropertyCount().catch(() => null),
+    getUpcomingShowingCount().catch(() => null),
+    getPendingShowingCount().catch(() => null),
+    getDocumentCount().catch(() => null), getUnreadMessageCount().catch(() => null),
+  ]);
   const journeyResult = await getClientJourney()
     .then((journey) => ({ journey, failed: false }))
     .catch(() => ({ journey: null, failed: true }));
@@ -143,9 +148,17 @@ export default async function PortalPage() {
             <div className="flex items-center justify-between gap-2">
               <Icon className="h-5 w-5 text-sandstone-bronze" />
               <span className="text-xs text-gray-500">
-                {label === "Saved Properties" || label === "Upcoming Showings" ? (
+                {label === "Saved Properties" ||
+                label === "Upcoming Showings" ||
+                label === "Documents" || label === "Messages" ? (
                   <Link
-                    href={label === "Saved Properties" ? "/portal/saved-properties" : "/portal/showings"}
+                    href={
+                      label === "Saved Properties"
+                        ? "/portal/saved-properties"
+                        : label === "Upcoming Showings"
+                          ? "/portal/showings"
+                          : label === "Documents" ? "/portal/documents" : "/portal/messages"
+                    }
                     className="font-medium text-sandstone-navy hover:underline"
                   >
                     View all
@@ -161,7 +174,8 @@ export default async function PortalPage() {
                 ? savedPropertyCount ?? "Unavailable"
                 : label === "Upcoming Showings"
                   ? upcomingShowingCount ?? "Unavailable"
-                  : "\u2014"}
+                  : label === "Documents"
+                    ? documentCount ?? "Unavailable" : unreadMessageCount ?? "Unavailable"}
             </p>
 
             <p className="mt-2 text-sm font-medium text-gray-600">
@@ -397,24 +411,7 @@ export default async function PortalPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-6">
-          <div className="flex items-center gap-3">
-            <Bell className="h-5 w-5 text-sandstone-bronze" />
-            <h2 className="text-lg text-sandstone-navy">
-              Recent Activity
-            </h2>
-          </div>
-
-          <div className="mt-5 rounded-xl bg-[#f8f6f3] p-6 text-center">
-            <Search className="mx-auto h-7 w-7 text-sandstone-bronze" />
-            <p className="mt-3 text-sm font-semibold text-sandstone-navy">
-              Activity tracking coming soon
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-gray-500">
-              Stay informed throughout your real estate journey.
-            </p>
-          </div>
-        </section>
+        <RecentActivity />
       </div>
 
       <p className="text-center text-xs tracking-wide text-gray-500">

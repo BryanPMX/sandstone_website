@@ -26,6 +26,20 @@ export const getPortalProfile = cache(async (): Promise<PortalProfile> => {
     redirect("/login");
   }
 
+  const { data: role, error: roleError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError) {
+    throw new Error("Unable to verify client authorization.");
+  }
+
+  if (role?.role !== "client") {
+    redirect("/login");
+  }
+
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("first_name, last_name, interest")

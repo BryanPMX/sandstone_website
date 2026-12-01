@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { getAccountDestination } from "@/lib/supabase/account-destination";
 import { redirect } from "next/navigation";
 import {
   registerAccount,
@@ -124,7 +125,7 @@ export async function loginAction(
     };
   }
 
-  redirect("/portal");
+  redirect(await getAccountDestination());
 }
 
 export async function logoutAction() {

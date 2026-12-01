@@ -1,46 +1,84 @@
 import Link from "next/link";
-import { Bell, ArrowLeft } from "lucide-react";
+import NotificationCenter from "./NotificationCenter";
 
-export default function Page() {
+import {
+  getClientNotifications,
+  getUnreadNotificationCount,
+} from "@/lib/supabase/communication";
+
+export const dynamic = "force-dynamic";
+
+export default async function NotificationsPage() {
+  const result = await Promise.all([
+    getClientNotifications(),
+    getUnreadNotificationCount(),
+  ]).catch(() => null);
+
   return (
     <div className="space-y-6">
-      <Link
-        href="/portal"
-        className="inline-flex items-center gap-2 text-sm font-medium text-sandstone-navy hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to overview
-      </Link>
-
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-sandstone-bronze">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#8b7355]">
           Client Portal
         </p>
-        <h2 className="mt-2 text-3xl font-bold text-sandstone-navy">
+
+        <h1 className="mt-2 text-3xl font-semibold text-[#253471]">
           Notifications
-        </h2>
-        <p className="mt-3 text-sm text-gray-500">
+        </h1>
+
+        <p className="mt-2 text-sm text-gray-500">
           Stay informed about your real estate journey.
         </p>
-      </div>
+      </header>
 
-      <section className="rounded-2xl border border-gray-200 bg-white px-6 py-20 text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-[#f3ebe2]">
-          <Bell className="h-9 w-9 text-sandstone-bronze" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-[#e5dfd7] bg-white p-5 shadow-sm">
+          <p className="text-sm text-gray-500">
+            Recent notifications
+          </p>
+
+          <p className="mt-2 text-3xl font-semibold text-[#253471]">
+            {result ? result[0].length : "Unavailable"}
+          </p>
         </div>
 
-        <h3 className="mt-6 text-xl font-bold text-sandstone-navy">
-          Notifications
-        </h3>
+        <div className="rounded-2xl border border-[#e5dfd7] bg-white p-5 shadow-sm">
+          <p className="text-sm text-gray-500">
+            Unread notifications
+          </p>
 
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-500">
-          This feature is currently being prepared for your personalized Sandstone experience.
-        </p>
+          <p className="mt-2 text-3xl font-semibold text-[#253471]">
+            {result ? result[1] : "Unavailable"}
+          </p>
+        </div>
+      </div>
 
-        <span className="mt-5 inline-block rounded-full bg-[#f3ebe2] px-4 py-2 text-xs font-semibold text-sandstone-bronze">
-          Coming soon
-        </span>
-      </section>
+      {result ? (
+        <NotificationCenter
+          notifications={result[0]}
+          unreadCount={result[1]}
+        />
+      ) : (
+        <div
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700"
+        >
+          Notifications are temporarily unavailable.
+
+          <a
+            href="/portal/notifications"
+            className="ml-2 font-semibold underline"
+          >
+            Try again
+          </a>
+        </div>
+      )}
+
+      <Link
+        href="/portal"
+        className="inline-block text-sm font-medium text-[#253471] hover:underline"
+      >
+        Back to dashboard
+      </Link>
     </div>
   );
 }

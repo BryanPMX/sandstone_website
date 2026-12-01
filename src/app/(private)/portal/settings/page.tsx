@@ -1,46 +1,68 @@
 import Link from "next/link";
-import { Settings, ArrowLeft } from "lucide-react";
+import AccountSettings from "./AccountSettings";
 
-export default function Page() {
+import {
+  getClientPreferences,
+  requireCommunicationSession,
+} from "@/lib/supabase/communication";
+
+export const dynamic = "force-dynamic";
+
+export default async function SettingsPage() {
+  const { supabase, user } =
+    await requireCommunicationSession();
+
+  const [profileResult, preferences] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("first_name, last_name, interest")
+        .eq("id", user.id)
+        .maybeSingle(),
+      getClientPreferences().catch(() => null),
+    ]);
+
+  const profile =
+    !profileResult.error && profileResult.data
+      ? {
+          firstName:
+            profileResult.data.first_name ?? "",
+          lastName:
+            profileResult.data.last_name ?? "",
+          interest:
+            profileResult.data.interest ?? "",
+        }
+      : null;
+
   return (
     <div className="space-y-6">
-      <Link
-        href="/portal"
-        className="inline-flex items-center gap-2 text-sm font-medium text-sandstone-navy hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to overview
-      </Link>
-
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-sandstone-bronze">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#8b7355]">
           Client Portal
         </p>
-        <h2 className="mt-2 text-3xl font-bold text-sandstone-navy">
-          Settings
-        </h2>
-        <p className="mt-3 text-sm text-gray-500">
-          Manage your account and preferences.
+
+        <h1 className="mt-2 text-3xl font-semibold text-[#253471]">
+          Account Settings
+        </h1>
+
+        <p className="mt-2 text-sm text-gray-500">
+          Manage your personal information, preferences,
+          and account security.
         </p>
-      </div>
+      </header>
 
-      <section className="rounded-2xl border border-gray-200 bg-white px-6 py-20 text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-[#f3ebe2]">
-          <Settings className="h-9 w-9 text-sandstone-bronze" />
-        </div>
+      <AccountSettings
+        profile={profile}
+        email={user.email ?? ""}
+        preferences={preferences}
+      />
 
-        <h3 className="mt-6 text-xl font-bold text-sandstone-navy">
-          Settings
-        </h3>
-
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-500">
-          This feature is currently being prepared for your personalized Sandstone experience.
-        </p>
-
-        <span className="mt-5 inline-block rounded-full bg-[#f3ebe2] px-4 py-2 text-xs font-semibold text-sandstone-bronze">
-          Coming soon
-        </span>
-      </section>
+      <Link
+        href="/portal"
+        className="inline-block text-sm font-medium text-[#253471] hover:underline"
+      >
+        Back to dashboard
+      </Link>
     </div>
   );
 }

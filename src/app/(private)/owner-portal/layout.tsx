@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import {
+  LayoutDashboard,
+  UsersRound,
+  ShieldCheck,
+  ClipboardList,
+} from "lucide-react";
+
+import { requireOwnerSession } from "@/lib/supabase/owner-session";
+import { logoutAction } from "@/actions/auth";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Owner Portal | Sandstone",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
+
+const navigation = [
+  {
+    label: "CRM",
+    href: "/owner-portal/crm",
+    icon: UsersRound,
+  },
+  {
+    label: "Settings",
+    href: "/owner-portal/settings",
+    icon: ShieldCheck,
+  },
+  {
+    label: "Overview",
+    href: "/owner-portal",
+    icon: LayoutDashboard,
+  },
+  {
+    label: "Operations",
+    href: "/owner-portal/operations",
+    icon: UsersRound,
+  },
+    {
+    label: "Agent Oversight",
+    href: "/owner-portal/team",
+    icon: UsersRound,
+  },
+    {
+    label: "Clients",
+    href: "/owner-portal/clients",
+    icon: UsersRound,
+  },
+    {
+    label: "Agent Accounts",
+    href: "/owner-portal/agents",
+    icon: UsersRound,
+  },
+  {
+    label: "Audit History",
+    href: "/owner-portal/audit",
+    icon: ClipboardList,
+  },
+];
+
+export default async function OwnerLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const { user } = await requireOwnerSession();
+
+  return (
+    <div className="min-h-screen bg-[#f8f6f3] lg:flex">
+      <aside className="bg-[#1d2858] p-6 text-white lg:min-h-screen lg:w-72 lg:shrink-0">
+        <p className="text-xs uppercase tracking-[0.25em] text-[#d0ae8c]">
+          Sandstone
+        </p>
+
+        <h1 className="mt-2 text-xl font-bold">
+          Owner Portal
+        </h1>
+
+        <div className="mt-5 flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 p-3 text-xs">
+          <ShieldCheck className="h-5 w-5 text-[#d0ae8c]" />
+          Exclusive Owner Access
+        </div>
+
+        <nav className="mt-8 space-y-2">
+          {navigation.map(({ label, href, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm transition hover:bg-white/10"
+            >
+              <Icon className="h-5 w-5" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+
+        <form action={logoutAction} className="mt-8">
+          <button className="w-full rounded-lg border border-white/20 px-4 py-3 text-sm">
+            Sign out
+          </button>
+        </form>
+      </aside>
+
+      <div className="min-w-0 flex-1">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-white px-6 py-5">
+          <div>
+            <p className="text-xs text-gray-500">
+              Sandstone Real Estate Group
+            </p>
+            <p className="font-semibold text-[#253471]">
+              Owner Administration
+            </p>
+          </div>
+
+          <div className="text-right">
+            <p className="text-xs font-semibold text-[#8b7355]">
+              OWNER ADMINISTRATOR
+            </p>
+            <p className="text-sm text-gray-600">
+              {user.email}
+            </p>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-[1600px] p-5 lg:p-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

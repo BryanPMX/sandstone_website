@@ -1,46 +1,76 @@
 import Link from "next/link";
-import { MessageSquare, ArrowLeft } from "lucide-react";
+import MessageCenter from "./MessageCenter";
 
-export default function Page() {
+import {
+  getConversations,
+  requireCommunicationSession,
+} from "@/lib/supabase/communication";
+
+export const dynamic = "force-dynamic";
+
+export default async function MessagesPage() {
+  const { user } = await requireCommunicationSession();
+
+  const conversations = await getConversations()
+    .catch(() => null);
+
   return (
     <div className="space-y-6">
-      <Link
-        href="/portal"
-        className="inline-flex items-center gap-2 text-sm font-medium text-sandstone-navy hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to overview
-      </Link>
-
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-sandstone-bronze">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#8b7355]">
           Client Portal
         </p>
-        <h2 className="mt-2 text-3xl font-bold text-sandstone-navy">
+
+        <h1 className="mt-2 text-3xl font-semibold text-[#253471]">
           Messages
-        </h2>
-        <p className="mt-3 text-sm text-gray-500">
-          Communicate with your real estate team.
+        </h1>
+
+        <p className="mt-2 text-sm text-gray-500">
+          Stay connected with your Sandstone real estate team.
+        </p>
+      </header>
+
+      <div className="rounded-xl border border-[#e5dfd7] bg-[#f8f6f3] p-4">
+        <p className="text-sm font-semibold text-[#253471]">
+          Private communication
+        </p>
+
+        <p className="mt-1 text-sm text-[#8b7355]">
+          Your conversations are restricted to authorized
+          participants.
         </p>
       </div>
 
-      <section className="rounded-2xl border border-gray-200 bg-white px-6 py-20 text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-[#f3ebe2]">
-          <MessageSquare className="h-9 w-9 text-sandstone-bronze" />
-        </div>
+      {conversations === null ? (
+        <section className="rounded-2xl border border-red-200 bg-red-50 p-6">
+          <h2 className="font-semibold text-red-800">
+            Messages are temporarily unavailable
+          </h2>
 
-        <h3 className="mt-6 text-xl font-bold text-sandstone-navy">
-          Messages
-        </h3>
+          <p className="mt-2 text-sm text-red-700">
+            Please try again shortly.
+          </p>
 
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-500">
-          This feature is currently being prepared for your personalized Sandstone experience.
-        </p>
+          <a
+            href="/portal/messages"
+            className="mt-4 inline-block text-sm font-semibold text-red-800 underline"
+          >
+            Try again
+          </a>
+        </section>
+      ) : (
+        <MessageCenter
+          conversations={conversations}
+          currentUserId={user.id}
+        />
+      )}
 
-        <span className="mt-5 inline-block rounded-full bg-[#f3ebe2] px-4 py-2 text-xs font-semibold text-sandstone-bronze">
-          Coming soon
-        </span>
-      </section>
+      <Link
+        href="/portal"
+        className="inline-block text-sm font-medium text-[#253471] hover:underline"
+      >
+        Back to dashboard
+      </Link>
     </div>
   );
 }

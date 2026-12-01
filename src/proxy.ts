@@ -70,6 +70,12 @@ export async function proxy(request: NextRequest) {
 
   // Only refresh Supabase sessions on account-related routes.
   const requiresSessionRefresh =
+    pathname === "/owner-portal" ||
+    pathname.startsWith("/owner-portal/") ||
+    pathname === "/agent-portal" ||
+    pathname.startsWith("/agent-portal/") ||
+    pathname === "/agent-password" ||
+    pathname === "/agent-access" ||
     pathname === "/portal" ||
     pathname.startsWith("/portal/") ||
     pathname === "/login" ||

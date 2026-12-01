@@ -1,0 +1,10 @@
+import {requireAssignedClient} from "@/lib/supabase/agent-clients";
+import {fetchVerifiedMapPropertyCards} from "@/services/listings.service";
+import {addWebsiteProperty} from "./actions";
+export default async function Listings({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{q?:string}>}){
+  const {id}=await params; await requireAssignedClient(id); const {q}=await searchParams;
+  const query=typeof q==="string"?q.trim().slice(0,200):"";
+  const listings=query?await fetchVerifiedMapPropertyCards("active").catch(()=>null):[];
+  const results=listings?.filter(p=>[p.title,p.location,p.listingNumber??"",p.mapAddress??""].some(v=>v.toLowerCase().includes(query.toLowerCase()))).slice(0,50)??[];
+  return <section className="space-y-4 rounded-xl border bg-white p-6"><h1 className="text-2xl font-bold text-[#253471]">Add website-listed property</h1><form className="flex gap-2"><input name="q" defaultValue={query} placeholder="Address or MLS number" className="min-w-0 flex-1 rounded border p-2" required/><button className="rounded border p-2">Search</button></form>{listings===null?<p>Verified listings unavailable. Use manual entry.</p>:query&&!results.length?<p>No matching listings.</p>:null}{results.map(p=><form key={p.routeId} action={addWebsiteProperty.bind(null,id)} className="space-y-2 rounded border p-4"><strong>{p.title}</strong><p>{p.mapAddress??p.location} | {p.price}</p><input type="hidden" name="listingId" value={p.routeId}/><label>Purpose <select name="purpose" className="border rounded p-2"><option value="buying">Buying</option><option value="selling">Selling</option><option value="owned">Owned</option></select></label><label>Type <select name="property_type" className="border rounded p-2">{["single_family","condo","townhouse","land","commercial","other"].map(t=><option key={t} value={t}>{t.replaceAll("_"," ")}</option>)}</select></label><button className="block rounded bg-[#253471] p-2 text-white">Save property</button></form>)}</section>;
+}
