@@ -1,3 +1,4 @@
+import { guardWorkerRequest, acquireWorker, workerBusyResponse } from "@/lib/security/worker-request-guard";
 import "server-only";
 
 import { timingSafeEqual } from "node:crypto";
@@ -50,6 +51,24 @@ export async function POST(request: Request) {
     );
   }
 
+  // Feature flag and bearer authorization must succeed
+  // before processing the request body or worker quota.
+
+  const rejected = await guardWorkerRequest(
+    request,
+    "automation",
+  );
+
+  if (rejected) {
+    return rejected;
+  }
+
+  const release = acquireWorker("automation");
+
+  if (!release) {
+    return workerBusyResponse();
+  }
+
   try {
     const result = await runAutomationWorker(25);
 
@@ -59,5 +78,7 @@ export async function POST(request: Request) {
       { error: "Automation processing failed." },
       { status: 500, headers },
     );
+  } finally {
+    release();
   }
 }

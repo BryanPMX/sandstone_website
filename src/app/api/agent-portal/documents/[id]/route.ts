@@ -121,6 +121,33 @@ export async function GET(
       return failure("Document unavailable.", 404);
     }
 
+    // Recheck authorization and metadata after storage retrieval.
+    const { data: currentDocument, error: currentError } =
+      await supabase
+        .from("client_documents")
+        .select("id, user_id, storage_path, file_name, file_size, mime_type")
+        .eq("id", document.id)
+        .eq("user_id", document.user_id)
+        .maybeSingle();
+
+    if (
+      currentError ||
+      !currentDocument ||
+      currentDocument.storage_path !== expectedPath ||
+      currentDocument.file_name !== document.file_name ||
+      currentDocument.file_size !== file.size ||
+      currentDocument.mime_type !== "application/pdf"
+    ) {
+      return failure("Document unavailable.", 404);
+    }
+
+    const { data: accessAllowed, error: accessError } =
+      await supabase.rpc("account_access_authorized");
+
+    if (accessError || accessAllowed !== true) {
+      return failure("Authentication required.", 401);
+    }
+
     const download =
       new URL(request.url).searchParams.get("download") === "1";
 

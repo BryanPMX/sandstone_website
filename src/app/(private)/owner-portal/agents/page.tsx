@@ -20,6 +20,7 @@ const messages: Record<string, string> = {
   "account-exists": "An account already exists for this agent.",
   "creation-failed": "Unable to create account. Check the email and configuration.",
   "confirmation-required": "Confirm permanent account removal.",
+  "suspension-confirmation-required": "Confirm employee suspension.",
 };
 
 const successStatuses = [
@@ -73,7 +74,7 @@ function PasswordFields() {
 export default async function AgentManagementPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; account?: string }>;
 }) {
   const { supabase } = await requireOwnerSession();
   const params = await searchParams;
@@ -89,6 +90,75 @@ export default async function AgentManagementPage({
   }
 
   const accounts = data ?? [];
+
+  const query =
+    typeof params.q === "string"
+      ? params.q.trim().toLowerCase().slice(0, 100)
+      : "";
+
+  const accountFilter =
+    typeof params.account === "string"
+      ? params.account
+      : "";
+
+  function getStatus(slug: string) {
+    const account = accounts.find(
+      (item) => item.agent_slug === slug
+    );
+
+    if (!account) return "unprovisioned";
+    if (account.removed_at) return "removed";
+    if (!account.active) return "inactive";
+    if (account.must_change_password) return "password-required";
+    return "active";
+  }
+
+  const filteredAgents = agents.filter((agent) => {
+    const searchable =
+      `${agent.name} ${agent.role} ${agent.slug}`.toLowerCase();
+
+    return (
+      searchable.includes(query) &&
+      (!accountFilter || getStatus(agent.slug) === accountFilter)
+    );
+  });
+
+  const statistics = [
+    {
+      label: "Team members",
+      value: agents.length,
+    },
+    {
+      label: "Active accounts",
+      value: agents.filter(
+        (agent) => getStatus(agent.slug) === "active"
+      ).length,
+    },
+    {
+      label: "Inactive accounts",
+      value: agents.filter(
+        (agent) => getStatus(agent.slug) === "inactive"
+      ).length,
+    },
+    {
+      label: "Password change required",
+      value: agents.filter(
+        (agent) => getStatus(agent.slug) === "password-required"
+      ).length,
+    },
+    {
+      label: "Not provisioned",
+      value: agents.filter(
+        (agent) => getStatus(agent.slug) === "unprovisioned"
+      ).length,
+    },
+    {
+      label: "Removed accounts",
+      value: agents.filter(
+        (agent) => getStatus(agent.slug) === "removed"
+      ).length,
+    },
+  ];
   const status = typeof params.status === "string"
     ? params.status
     : "";
@@ -121,8 +191,114 @@ export default async function AgentManagementPage({
         </div>
       )}
 
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+        {statistics.map((item) => (
+          <article
+            key={item.label}
+            className="rounded-xl border bg-white p-4"
+          >
+            <p className="text-xs text-gray-500">
+              {item.label}
+            </p>
+            <p className="mt-2 text-2xl font-semibold text-[#253471]">
+              {item.value}
+            </p>
+          </article>
+        ))}
+      </section>
+
+      <details className="rounded-xl border bg-[#f8f6f3] p-5">
+        <summary className="cursor-pointer font-semibold text-[#253471]">
+          Employee account lifecycle
+        </summary>
+
+        <div className="mt-4 space-y-3 text-sm text-gray-600">
+          <p>
+            <strong>Provision:</strong> Create an employee
+            account with temporary credentials.
+          </p>
+          <p>
+            <strong>Activate:</strong> Enable employee access
+            and require a password change.
+          </p>
+          <p>
+            <strong>Suspend:</strong> Disable employee access
+            without deleting historical records.
+          </p>
+          <p>
+            <strong>Reset:</strong> Replace the employee
+            password and lock access pending reactivation.
+          </p>
+          <p>
+            <strong>Remove:</strong> Permanently disable
+            employee access while retaining business history.
+          </p>
+          <p>
+            Temporary credentials must be shared through
+            an approved secure channel. This page does not
+            send invitation emails or text messages.
+          </p>
+        </div>
+      </details>
+
+      <form
+        method="get"
+        className="flex flex-wrap gap-3 rounded-xl border bg-white p-4"
+      >
+        <input
+          name="q"
+          aria-label="Search employees"
+          defaultValue={query}
+          maxLength={100}
+          placeholder="Search employees..."
+          className="min-w-0 flex-1 rounded-lg border px-4 py-3 text-sm"
+        />
+
+        <select
+          name="account"
+          aria-label="Filter account status"
+          defaultValue={accountFilter}
+          className="rounded-lg border px-4 py-3 text-sm"
+        >
+          <option value="">All accounts</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="password-required">
+            Password change required
+          </option>
+          <option value="unprovisioned">Not provisioned</option>
+          <option value="removed">Removed</option>
+        </select>
+
+        <button className="rounded-lg bg-[#253471] px-5 py-3 text-sm text-white">
+          Search
+        </button>
+
+        <a
+          href="/owner-portal/agents"
+          className="px-3 py-3 text-sm text-[#253471]"
+        >
+          Clear
+        </a>
+      </form>
+
+      <p className="text-sm text-gray-500">
+        Showing {filteredAgents.length} of {agents.length} team members
+      </p>
+
+      {filteredAgents.length === 0 && (
+        <section className="rounded-xl border bg-white p-10 text-center">
+          <h3 className="font-semibold text-[#253471]">
+            No matching employees
+          </h3>
+          <p className="mt-2 text-sm text-gray-500">
+            Try a different search or account status.
+          </p>
+        </section>
+      )}
+
       <div className="grid gap-5 xl:grid-cols-2">
-        {agents.map((agent) => {
+        {filteredAgents.map((agent) => {
           const account = accounts.find(
             (item) => item.agent_slug === agent.slug
           );
@@ -208,7 +384,19 @@ export default async function AgentManagementPage({
               ) : (
                 <div className="mt-5 space-y-4">
                   {account.active ? (
-                    <form action={suspendAgentAccount.bind(null, agent.slug)}>
+                    <form
+                      action={suspendAgentAccount.bind(null, agent.slug)}
+                      className="space-y-3"
+                    >
+                      <label className="flex items-start gap-2 text-xs text-gray-600">
+                        <input
+                          type="checkbox"
+                          name="confirm"
+                          required
+                          className="mt-0.5 accent-[#253471]"
+                        />
+                        Confirm suspension of employee access.
+                      </label>
                       <button className="w-full rounded-lg border border-amber-300 px-4 py-3 text-sm text-amber-800">
                         Suspend Account
                       </button>

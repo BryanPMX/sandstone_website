@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import {
-  getClientDocuments,
+  getFilteredClientDocuments,
   getDocumentSummary,
   type DocumentCategory,
   type DocumentStatus,
@@ -61,23 +61,89 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
-export default async function DocumentsPage() {
+type DocumentSearchParams = {
+  q?: string;
+  category?: string;
+  status?: string;
+  page?: string;
+};
+
+export default async function DocumentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<DocumentSearchParams>;
+}) {
+  const params = await searchParams;
+
+  const search =
+    typeof params.q === "string"
+      ? params.q.trim().slice(0, 100)
+      : "";
+
+  const category =
+    typeof params.category === "string" &&
+    Object.prototype.hasOwnProperty.call(
+      categoryLabels,
+      params.category
+    )
+      ? (params.category as DocumentCategory)
+      : undefined;
+
+  const status =
+    typeof params.status === "string" &&
+    Object.prototype.hasOwnProperty.call(
+      statusLabels,
+      params.status
+    )
+      ? (params.status as DocumentStatus)
+      : undefined;
+
+  const requestedPage = Number(params.page ?? "1");
+
+  const currentPage = Number.isSafeInteger(requestedPage)
+    ? Math.max(1, Math.min(10000, requestedPage))
+    : 1;
+
+  const hasFilters = Boolean(search || category || status);
+
+  function pageHref(page: number) {
+    const query = new URLSearchParams();
+
+    if (search) query.set("q", search);
+    if (category) query.set("category", category);
+    if (status) query.set("status", status);
+    if (page > 1) query.set("page", String(page));
+
+    const suffix = query.toString();
+
+    return suffix
+      ? `/portal/documents?${suffix}`
+      : "/portal/documents";
+  }
+
   const result = await Promise.all([
-    getClientDocuments(),
+    getFilteredClientDocuments(
+      search,
+      category,
+      status,
+      currentPage
+    ),
     getDocumentSummary(),
   ])
-    .then(([documents, summary]) => ({
-      documents,
+    .then(([listing, summary]) => ({
+      documents: listing.documents,
+      listing,
       summary,
       failed: false,
     }))
     .catch(() => ({
       documents: [],
+      listing: null,
       summary: null,
       failed: true,
     }));
 
-  const { documents, summary, failed } = result;
+  const { documents, listing, summary, failed } = result;
 
   const stats = [
     {
@@ -157,6 +223,93 @@ export default async function DocumentsPage() {
         </div>
       </section>
 
+      <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <h3 className="text-lg font-semibold text-sandstone-navy">
+          Find a document
+        </h3>
+
+        <form
+          action="/portal/documents"
+          method="get"
+          className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4"
+        >
+          <label className="block">
+            <span className="text-sm font-medium text-gray-700">
+              Document title
+            </span>
+
+            <input
+              type="search"
+              name="q"
+              defaultValue={search}
+              maxLength={100}
+              placeholder="Search documents"
+              className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm"
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-medium text-gray-700">
+              Category
+            </span>
+
+            <select
+              name="category"
+              defaultValue={category ?? ""}
+              className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm"
+            >
+              <option value="">All categories</option>
+
+              {Object.entries(categoryLabels).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                )
+              )}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-medium text-gray-700">
+              Status
+            </span>
+
+            <select
+              name="status"
+              defaultValue={status ?? ""}
+              className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm"
+            >
+              <option value="">All statuses</option>
+
+              {Object.entries(statusLabels).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                )
+              )}
+            </select>
+          </label>
+
+          <div className="flex items-end gap-2">
+            <button
+              type="submit"
+              className="rounded-lg bg-sandstone-navy px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              Search
+            </button>
+
+            <Link
+              href="/portal/documents"
+              className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600"
+            >
+              Clear
+            </Link>
+          </div>
+        </form>
+      </section>
+
       {failed ? (
         <section
           role="alert"
@@ -186,12 +339,33 @@ export default async function DocumentsPage() {
           </div>
 
           <h3 className="mt-6 text-xl font-bold text-sandstone-navy">
-            No documents yet
+            {hasFilters
+              ? "No matching documents"
+              : currentPage > 1
+                ? "No documents on this page"
+                : "No documents yet"}
           </h3>
 
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-500">
-            Your real estate documents will appear here once shared by your Sandstone team.
+            {hasFilters
+              ? "Try another search or change your document filters."
+              : currentPage > 1
+                ? "Return to the first page to review your documents."
+                : "Your real estate documents will appear here once shared by your Sandstone team."}
           </p>
+
+          <Link
+            href={
+              hasFilters || currentPage > 1
+                ? "/portal/documents"
+                : "/portal/messages"
+            }
+            className="mt-5 inline-flex rounded-lg bg-sandstone-navy px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            {hasFilters || currentPage > 1
+              ? "View all documents"
+              : "Message my team"}
+          </Link>
         </section>
       ) : (
         <section className="space-y-4">
@@ -201,7 +375,9 @@ export default async function DocumentsPage() {
             </h3>
 
             <p className="text-sm text-gray-500">
-              Showing {documents.length} of {summary?.total ?? documents.length}
+              {listing
+                ? `Showing ${(listing.page - 1) * listing.pageSize + 1}-${(listing.page - 1) * listing.pageSize + documents.length} of ${listing.total}`
+                : `${documents.length} documents`}
             </p>
           </div>
 
@@ -250,6 +426,20 @@ export default async function DocumentsPage() {
                   </div>
                 </div>
 
+                {document.status === "needs_review" && (
+                  <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                    <p className="text-sm font-semibold text-amber-900">
+                      Review requested
+                    </p>
+
+                    <p className="mt-1 text-xs leading-relaxed text-amber-800">
+                      Review this document and contact your Sandstone
+                      team if you have questions. Opening or downloading
+                      a document does not mark it as completed.
+                    </p>
+                  </div>
+                )}
+
                 <div className="mt-5 flex flex-wrap gap-3 border-t border-gray-100 pt-4">
                   <a
                     href={href}
@@ -273,13 +463,89 @@ export default async function DocumentsPage() {
             );
           })}
 
-          {summary && summary.total > documents.length && (
-            <p className="text-sm text-gray-500">
-              Showing your 100 most recent documents. Contact your Sandstone team if you need an older document.
-            </p>
+          {listing && listing.totalPages > 1 && (
+            <nav
+              aria-label="Document pagination"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4"
+            >
+              {listing.page > 1 ? (
+                <Link
+                  href={pageHref(listing.page - 1)}
+                  className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-sandstone-navy"
+                >
+                  Previous
+                </Link>
+              ) : (
+                <span className="px-4 py-2 text-sm text-gray-400">
+                  Previous
+                </span>
+              )}
+
+              <span className="text-sm text-gray-600">
+                Page {listing.page} of {listing.totalPages}
+              </span>
+
+              {listing.page < Math.min(listing.totalPages, 10000) ? (
+                <Link
+                  href={pageHref(listing.page + 1)}
+                  className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-sandstone-navy"
+                >
+                  Next
+                </Link>
+              ) : (
+                <span className="px-4 py-2 text-sm text-gray-400">
+                  Next
+                </span>
+              )}
+            </nav>
           )}
         </section>
       )}
+
+      <section className="rounded-2xl border border-[#e5dfd7] bg-[#f8f6f3] p-6">
+        <h3 className="text-lg font-semibold text-sandstone-navy">
+          Need help with your documents?
+        </h3>
+
+        <p className="mt-2 text-sm leading-relaxed text-gray-600">
+          Your Sandstone team can help explain document requirements,
+          transaction milestones, and next steps.
+        </p>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {[
+            {
+              title: "Message my team",
+              description: "Ask a document question",
+              href: "/portal/messages",
+            },
+            {
+              title: "My assigned agent",
+              description: "View agent information",
+              href: "/portal/agent",
+            },
+            {
+              title: "My real estate journey",
+              description: "Review your progress",
+              href: "/portal/journey",
+            },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-xl border border-[#e5dfd7] bg-white p-4 transition hover:border-[#b79678]"
+            >
+              <p className="text-sm font-semibold text-sandstone-navy">
+                {item.title}
+              </p>
+
+              <p className="mt-1 text-xs text-gray-500">
+                {item.description}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <p className="text-center text-xs tracking-wide text-gray-500">
         Your next chapter begins with Sandstone.

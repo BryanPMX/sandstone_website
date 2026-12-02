@@ -74,6 +74,30 @@ export default async function OwnerAnalyticsPage({
         agents={agents}
       />
 
+      <div className="rounded-xl border bg-white p-4">
+        <a
+          href="/owner-portal/analytics/assignments"
+          className="font-semibold text-[#253471]"
+        >
+          View historical assignment changes
+        </a>
+        <p className="mt-1 text-xs text-gray-600">
+          Existing reports use current assignment attribution.
+        </p>
+      </div>
+
+      <div className="rounded-xl border bg-white p-4">
+        <a
+          href="/owner-portal/analytics/campaigns"
+          className="font-semibold text-[#253471]"
+        >
+          Campaign preparation analytics
+        </a>
+        <p className="mt-1 text-xs text-gray-600">
+          Review scheduling preparation without activating delivery.
+        </p>
+      </div>
+
       <AnalyticsDashboard report={report} />
 
 

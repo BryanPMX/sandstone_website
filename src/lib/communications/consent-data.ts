@@ -87,6 +87,7 @@ export async function loadConsentManagement(
       .select("id,channel,destination,purpose,action,source,recorded_at")
       .eq("contact_id", contactId)
       .order("recorded_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(100),
 
     supabase
@@ -94,6 +95,7 @@ export async function loadConsentManagement(
       .select("id,channel,destination,scope,source,reason,active,opted_out_at")
       .eq("contact_id", contactId)
       .order("opted_out_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(100),
   ]);
 

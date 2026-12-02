@@ -1,3 +1,6 @@
+import SessionSecurity from "@/components/auth/SessionSecurity";
+import { revokeClientSessions } from "@/actions/session-security";
+
 import Link from "next/link";
 import AccountSettings from "./AccountSettings";
 
@@ -50,6 +53,23 @@ export default async function SettingsPage() {
           and account security.
         </p>
       </header>
+
+      <section className="rounded-2xl border border-[#e5dfd7] bg-white p-6">
+        <h2 className="font-semibold text-[#253471]">
+          Password management
+        </h2>
+        <p className="mt-2 text-sm text-gray-500">
+          Update your password without leaving your account.
+        </p>
+        <Link
+          href="/portal/settings/password"
+          className="mt-4 inline-block rounded-xl bg-[#253471] px-5 py-3 text-sm font-semibold text-white"
+        >
+          Change password
+        </Link>
+      </section>
+
+      <SessionSecurity action={revokeClientSessions} />
 
       <AccountSettings
         profile={profile}

@@ -179,6 +179,23 @@ export default async function ContactProfilePage({
                 role="owner"
                 contactId={id}
             />
+            <section className="rounded-xl border bg-white p-5">
+                <h2 className="font-semibold text-[#253471]">
+                    Custom fields
+                </h2>
+
+                <p className="mt-2 text-sm text-gray-500">
+                    Review additional information for this contact.
+                </p>
+
+                <Link
+                    href={`/owner-portal/crm/custom-fields?contact=${id}`}
+                    className="mt-4 inline-block rounded-lg border px-4 py-3 text-sm text-[#253471]"
+                >
+                    Manage custom fields
+                </Link>
+            </section>
+
       <ContactAutomationLink role="owner" />
 
             <ResultMessage result={result} />

@@ -12,6 +12,8 @@ export type CommunicationFilters = {
   contact?: string;
   page?: string;
   notice?: string;
+  purpose?: string;
+  order?: string;
 };
 
 export type CommunicationRecord = {
@@ -97,6 +99,12 @@ export async function loadCommunicationDashboard(
     ? input.contact
     : "";
 
+  const purpose = ["transactional", "marketing"].includes(
+    input.purpose ?? ""
+  ) ? input.purpose! : "";
+
+  const order = input.order === "oldest" ? "oldest" : "newest";
+
   const requestedPage = Number(input.page ?? "1");
 
   const page = Number.isSafeInteger(requestedPage)
@@ -116,10 +124,11 @@ export async function loadCommunicationDashboard(
   if (direction) query = query.eq("direction", direction);
   if (status) query = query.eq("status", status);
   if (contact) query = query.eq("contact_id", contact);
+  if (purpose) query = query.eq("purpose", purpose);
 
   const recordsResult = await query
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
+    .order("created_at", { ascending: order === "oldest" })
+    .order("id", { ascending: order === "oldest" })
     .range(offset, offset + PAGE_SIZE - 1);
 
   if (recordsResult.error) {
@@ -198,8 +207,11 @@ export async function loadCommunicationDashboard(
     contacts,
     total,
     page,
-    totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
-    filters: { channel, direction, status, contact },
+    totalPages: Math.max(
+      1,
+      Math.min(10000, Math.ceil(total / PAGE_SIZE))
+    ),
+    filters: { channel, direction, status, contact, purpose, order },
     statistics: {
       total: counts[0].count ?? 0,
       inbound: counts[1].count ?? 0,

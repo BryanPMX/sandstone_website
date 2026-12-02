@@ -220,7 +220,7 @@ export async function CommunicationDashboard({
           </div>
         )}
 
-        <form method="get" action={base} className="grid items-end gap-4 md:grid-cols-4">
+        <form method="get" action={base} className="grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {data.filters.contact && (
             <input type="hidden" name="contact" value={data.filters.contact} />
           )}
@@ -256,11 +256,49 @@ export async function CommunicationDashboard({
             </select>
           </label>
 
+          <label className="text-sm font-medium">
+            Message purpose
+            <select
+              name="purpose"
+              defaultValue={data.filters.purpose}
+              className={fieldClass}
+            >
+              <option value="">All purposes</option>
+              <option value="transactional">Transactional</option>
+              <option value="marketing">Marketing</option>
+            </select>
+          </label>
+
+          <label className="text-sm font-medium">
+            Sort order
+            <select
+              name="order"
+              defaultValue={data.filters.order}
+              className={fieldClass}
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </label>
+
           <button className="rounded-lg bg-[#253471] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1d2858]">
             Apply filters
           </button>
         </form>
       </section>
+
+      <div className="rounded-xl border bg-[#f8f6f3] p-4 text-sm text-gray-700">
+        <p className="font-semibold text-[#253471]">
+          Communication development mode
+        </p>
+
+        <p className="mt-2">
+          Draft and queue records do not establish successful delivery.
+          Recipient consent, suppression restrictions and provider
+          authorization remain mandatory. Live delivery is not authorized
+          during development.
+        </p>
+      </div>
 
       <section className="overflow-hidden rounded-xl border bg-white">
         <div className="flex items-center justify-between border-b p-5">

@@ -57,6 +57,23 @@ export async function AssignedAgentCard() {
         View My Agent
         <ArrowRight size={16} />
       </Link>
+
+      {agent && (
+        <Link
+          href="/portal/messages"
+          className="mt-3 flex items-center justify-between rounded-xl border border-[#e5dfd7] px-4 py-3 text-sm font-semibold text-sandstone-navy transition hover:bg-sandstone-off-white"
+        >
+          Message my team
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      )}
+
+      {!agent && !result.failed && (
+        <p className="mt-4 text-xs leading-relaxed text-gray-500">
+          Your dedicated agent will appear here once
+          Sandstone completes your assignment.
+        </p>
+      )}
     </section>
   );
 }

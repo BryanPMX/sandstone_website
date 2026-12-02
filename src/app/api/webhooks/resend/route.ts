@@ -1,3 +1,4 @@
+import { readBoundedBody, RequestValidationError } from "@/lib/security/request-validation";
 import { NextResponse } from "next/server";
 
 import {
@@ -21,39 +22,16 @@ const MAX_BODY_BYTES = 262144;
 async function readLimitedBody(
   request: Request
 ): Promise<string> {
-  const reader = request.body?.getReader();
-
-  if (!reader) {
-    throw new Error("Missing request body");
-  }
-
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-
-      if (done) {
-        break;
-      }
-
-      size += value.byteLength;
-
-      if (size > MAX_BODY_BYTES) {
-        await reader.cancel();
-        throw new Error("Request body too large");
-      }
-
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
+  const bytes = await readBoundedBody(
+    request,
+    MAX_BODY_BYTES,
+    10000,
+  );
 
   return new TextDecoder("utf-8", {
     fatal: true,
-  }).decode(Buffer.concat(chunks));
+    ignoreBOM: true,
+  }).decode(bytes);
 }
 
 export async function POST(request: Request) {
@@ -71,7 +49,15 @@ export async function POST(request: Request) {
   const timestamp = request.headers.get("svix-timestamp");
   const signature = request.headers.get("svix-signature");
 
-  if (!eventId || !timestamp || !signature) {
+  if (
+    !eventId ||
+    eventId.length > 255 ||
+    !timestamp ||
+    timestamp.length > 20 ||
+    !/^\d+$/.test(timestamp) ||
+    !signature ||
+    signature.length > 4096
+  ) {
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401 }
@@ -82,10 +68,18 @@ export async function POST(request: Request) {
 
   try {
     rawBody = await readLimitedBody(request);
-  } catch {
+  } catch (error) {
     return NextResponse.json(
       { error: "Invalid request body" },
-      { status: 400 }
+      {
+        status:
+          error instanceof RequestValidationError
+            ? error.status
+            : 400,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
     );
   }
 

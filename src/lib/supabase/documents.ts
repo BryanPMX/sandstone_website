@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { hasAccountAccess } from "@/lib/supabase/account-access";
 
 export type DocumentCategory =
   | "purchase_agreement"
@@ -55,6 +56,20 @@ export async function getDocumentSession() {
     user.is_anonymous ||
     !user.email_confirmed_at
   ) {
+    return null;
+  }
+
+  if (!(await hasAccountAccess(supabase))) {
+    return null;
+  }
+
+  const { data: role, error: roleError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError || role?.role !== "client") {
     return null;
   }
 
@@ -152,3 +167,73 @@ export const getDocumentSummary = cache(async () => {
 
   return { total, needsReview, completed };
 });
+
+export type ClientDocumentFilters = {
+  search?: string;
+  category?: DocumentCategory;
+  status?: DocumentStatus;
+  page?: number;
+};
+
+export const CLIENT_DOCUMENT_PAGE_SIZE = 25;
+
+export const getFilteredClientDocuments = cache(
+  async (
+    search: string,
+    category: DocumentCategory | undefined,
+    status: DocumentStatus | undefined,
+    page: number
+  ) => {
+    const { supabase, user } = await requireDocumentSession();
+
+    const safePage = Number.isSafeInteger(page)
+      ? Math.max(1, Math.min(10000, page))
+      : 1;
+
+    const normalizedSearch = search.trim().slice(0, 100);
+
+    let query = supabase
+      .from("client_documents")
+      .select(documentFields, { count: "exact" })
+      .eq("user_id", user.id);
+
+    if (category) {
+      query = query.eq("category", category);
+    }
+
+    if (status) {
+      query = query.eq("status", status);
+    }
+
+    if (normalizedSearch) {
+      const literalSearch = normalizedSearch.replace(
+        /[\\%_]/g,
+        (character) => `\\${character}`
+      );
+
+      query = query.ilike("title", `%${literalSearch}%`);
+    }
+
+    const start = (safePage - 1) * CLIENT_DOCUMENT_PAGE_SIZE;
+
+    const { data, count, error } = await query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, start + CLIENT_DOCUMENT_PAGE_SIZE - 1);
+
+    if (error || count === null) {
+      throw new Error("Unable to load filtered documents.");
+    }
+
+    return {
+      documents: (data ?? []) as ClientDocument[],
+      total: count,
+      page: safePage,
+      pageSize: CLIENT_DOCUMENT_PAGE_SIZE,
+      totalPages: Math.max(
+        1,
+        Math.ceil(count / CLIENT_DOCUMENT_PAGE_SIZE)
+      ),
+    };
+  }
+);

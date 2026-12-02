@@ -118,7 +118,10 @@ export async function manageMigrationBatch(form: FormData) {
 
         const { error } = await supabase.rpc(
           "migration_cancel_batch",
-          { p_batch_id: id },
+          {
+            p_batch_id: id,
+            p_expected_revision: revision,
+          },
         );
 
         if (error) {

@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { hasAccountAccess } from "@/lib/supabase/account-access";
 
 export type PortalProfile = {
   firstName: string;
@@ -23,6 +24,12 @@ export const getPortalProfile = cache(async (): Promise<PortalProfile> => {
   } = await supabase.auth.getUser();
 
   if (authError || !user || user.is_anonymous || !user.email_confirmed_at) {
+    redirect("/login");
+  }
+
+
+
+  if (!(await hasAccountAccess(supabase))) {
     redirect("/login");
   }
 

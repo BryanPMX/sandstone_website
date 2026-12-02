@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { hasAccountAccess } from "@/lib/supabase/account-access";
 
 export const requireOwnerSession = cache(async () => {
   const supabase = await createClient();
@@ -13,6 +14,10 @@ export const requireOwnerSession = cache(async () => {
   } = await supabase.auth.getUser();
 
   if (error || !user || user.is_anonymous || !user.email_confirmed_at) {
+    redirect("/login");
+  }
+
+  if (!(await hasAccountAccess(supabase))) {
     redirect("/login");
   }
 

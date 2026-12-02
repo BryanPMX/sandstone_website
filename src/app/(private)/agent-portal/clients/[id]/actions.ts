@@ -42,12 +42,13 @@ export async function createPrivateNote(
   clientId: string,
   form: FormData
 ) {
-  const { supabase } = await requireAssignedClient(clientId);
+  const { supabase, user } = await requireAssignedClient(clientId);
 
   const { error } = await supabase
     .from("client_private_notes")
     .insert({
       client_id: clientId,
+      author_id: user.id,
       ...noteFields(form),
     });
 
@@ -56,6 +57,7 @@ export async function createPrivateNote(
   }
 
   revalidatePath(`/agent-portal/clients/${clientId}`);
+  revalidatePath(`/agent-portal/clients/${clientId}/history`);
 }
 
 export async function updatePrivateNote(
@@ -83,6 +85,7 @@ export async function updatePrivateNote(
   }
 
   revalidatePath(`/agent-portal/clients/${clientId}`);
+  revalidatePath(`/agent-portal/clients/${clientId}/history`);
 }
 
 export async function deletePrivateNote(
@@ -110,6 +113,7 @@ export async function deletePrivateNote(
   }
 
   revalidatePath(`/agent-portal/clients/${clientId}`);
+  revalidatePath(`/agent-portal/clients/${clientId}/history`);
 }
 
 function propertyFields(form: FormData) {

@@ -1,3 +1,5 @@
+import { logServerFailure } from "@/lib/security/safe-server-error";
+import { guardListingsRequest } from "@/lib/security/listings-request-guard";
 import { NextResponse } from "next/server";
 import { fetchMyPropertyCards } from "@/services";
 import {
@@ -101,6 +103,13 @@ function resolveListingTypeQuery(value: string | null): ListingTypeQuery {
 }
 
 export async function GET(request: Request) {
+
+    const rejected = guardListingsRequest(request);
+
+    if (rejected) {
+        return rejected;
+    }
+
   try {
     const url = new URL(request.url);
     const listingType = resolveListingTypeQuery(url.searchParams.get("listingType"));
@@ -141,7 +150,7 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    console.error("Failed to fetch listings:", error);
+    logServerFailure("listings.all");
     return NextResponse.json(
       { error: "Failed to fetch listings" },
       {

@@ -6,35 +6,98 @@ import { requireOwnerAdmin } from "@/lib/supabase/owner-admin";
 export async function getOwnerClients() {
     const { supabase } = await requireOwnerSession();
 
-    const [roles, profiles, assignments] = await Promise.all([
-        supabase.from("user_roles")
-            .select("user_id")
-            .eq("role", "client"),
-        supabase.from("profiles")
-            .select("id, first_name, last_name, interest, created_at")
-            .order("created_at", { ascending: false }),
-        supabase.from("client_agent_assignments")
-            .select("user_id, agent_slug, assigned_at"),
-    ]);
+    const pageSize = 200;
+    const maximumClients = 10000;
 
-    for (const result of [roles, profiles, assignments]) {
-        if (result.error) throw new Error(result.error.message);
+    const countResult = await supabase
+        .from("user_roles")
+        .select("user_id", { count: "exact", head: true })
+        .eq("role", "client");
+
+    if (countResult.error || countResult.count === null) {
+        throw new Error("Unable to count registered clients.");
     }
 
-    const clientIds = new Set(
-        (roles.data ?? []).map(row => row.user_id)
-    );
+    if (countResult.count > maximumClients) {
+        throw new Error("Client directory exceeds the supported retrieval limit.");
+    }
 
-    const assignmentMap = new Map(
-        (assignments.data ?? []).map(row => [row.user_id, row])
-    );
+    const clientIds = new Set<string>();
 
-    return (profiles.data ?? [])
-        .filter(profile => clientIds.has(profile.id))
-        .map(profile => ({
-            ...profile,
-            assignment: assignmentMap.get(profile.id) ?? null,
-        }));
+    for (let offset = 0; offset < countResult.count; offset += pageSize) {
+        const result = await supabase
+            .from("user_roles")
+            .select("user_id")
+            .eq("role", "client")
+            .order("user_id")
+            .range(offset, offset + pageSize - 1);
+
+        if (result.error) {
+            throw new Error("Unable to retrieve client directory.");
+        }
+
+        for (const row of result.data ?? []) {
+            clientIds.add(row.user_id);
+        }
+    }
+
+    if (clientIds.size !== countResult.count) {
+        throw new Error("Client directory changed during retrieval.");
+    }
+
+    const ids = Array.from(clientIds);
+
+    const clients: Array<{
+        id: string;
+        first_name: string | null;
+        last_name: string | null;
+        interest: string | null;
+        created_at: string;
+        assignment: {
+            user_id: string;
+            agent_slug: string;
+            assigned_at: string;
+        } | null;
+    }> = [];
+
+    for (let offset = 0; offset < ids.length; offset += 100) {
+        const batch = ids.slice(offset, offset + 100);
+
+        const [profiles, assignments] = await Promise.all([
+            supabase.from("profiles")
+                .select("id, first_name, last_name, interest, created_at")
+                .in("id", batch),
+
+            supabase.from("client_agent_assignments")
+                .select("user_id, agent_slug, assigned_at")
+                .in("user_id", batch),
+        ]);
+
+        if (profiles.error || assignments.error) {
+            throw new Error("Unable to retrieve client records.");
+        }
+
+        const assignmentMap = new Map(
+            (assignments.data ?? []).map(row => [row.user_id, row])
+        );
+
+        for (const profile of profiles.data ?? []) {
+            clients.push({
+                ...profile,
+                assignment: assignmentMap.get(profile.id) ?? null,
+            });
+        }
+    }
+
+    if (clients.length !== clientIds.size) {
+        throw new Error("Some registered client profiles are unavailable.");
+    }
+
+    return clients.sort(
+        (a, b) =>
+            Date.parse(b.created_at) - Date.parse(a.created_at) ||
+            a.id.localeCompare(b.id)
+    );
 }
 
 export async function getOwnerClient(id: string) {
@@ -140,6 +203,15 @@ export async function getOwnerClient(id: string) {
     return {
         profile: profile.data,
         email: account.data.user?.email ?? null,
+        accessManagementAvailable: true,
+        account: {
+            emailConfirmed: Boolean(
+                account.data.user?.email_confirmed_at
+            ),
+            createdAt: account.data.user?.created_at ?? null,
+            lastSignInAt: account.data.user?.last_sign_in_at ?? null,
+            bannedUntil: account.data.user?.banned_until ?? null,
+        },
         assignment: assignment.data,
         agents: agents.data ?? [],
         saved: saved.data ?? [],

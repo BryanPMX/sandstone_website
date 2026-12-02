@@ -3,13 +3,13 @@ import MessageCenter from "./MessageCenter";
 
 import {
   getConversations,
-  requireCommunicationSession,
+  requireClientCommunicationSession,
 } from "@/lib/supabase/communication";
 
 export const dynamic = "force-dynamic";
 
 export default async function MessagesPage() {
-  const { user } = await requireCommunicationSession();
+  const { user } = await requireClientCommunicationSession();
 
   const conversations = await getConversations()
     .catch(() => null);
@@ -41,6 +41,57 @@ export default async function MessagesPage() {
         </p>
       </div>
 
+      {conversations !== null && (
+        <section className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-[#e5dfd7] bg-white p-5">
+            <p className="text-sm text-gray-500">
+              Active conversations
+            </p>
+
+            <p className="mt-2 text-3xl font-semibold text-[#253471]">
+              {conversations.filter(
+                (conversation) =>
+                  conversation.status === "active"
+              ).length}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#e5dfd7] bg-white p-5">
+            <p className="text-sm text-gray-500">
+              Recent closed conversations
+            </p>
+
+            <p className="mt-2 text-3xl font-semibold text-[#253471]">
+              {conversations.filter(
+                (conversation) =>
+                  conversation.status === "closed"
+              ).length}
+            </p>
+          </div>
+        </section>
+      )}
+
+      {conversations?.length === 0 && (
+        <section className="rounded-xl border border-[#e5dfd7] bg-white p-6">
+          <h2 className="font-semibold text-[#253471]">
+            Getting connected
+          </h2>
+
+          <p className="mt-2 text-sm leading-relaxed text-gray-600">
+            Your conversation will become available when
+            Sandstone establishes your communication access.
+            Visit your assigned agent page for more information.
+          </p>
+
+          <Link
+            href="/portal/agent"
+            className="mt-4 inline-flex rounded-lg bg-[#253471] px-4 py-2.5 text-sm font-semibold text-white"
+          >
+            My assigned agent
+          </Link>
+        </section>
+      )}
+
       {conversations === null ? (
         <section className="rounded-2xl border border-red-200 bg-red-50 p-6">
           <h2 className="font-semibold text-red-800">
@@ -64,6 +115,41 @@ export default async function MessagesPage() {
           currentUserId={user.id}
         />
       )}
+
+      <section className="rounded-xl border border-[#e5dfd7] bg-[#f8f6f3] p-5">
+        <h2 className="font-semibold text-[#253471]">
+          Communication preferences
+        </h2>
+
+        <p className="mt-2 text-sm leading-relaxed text-gray-600">
+          Use portal messages to communicate with your team.
+          For urgent or time-sensitive matters, contact your
+          assigned agent directly.
+        </p>
+
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link
+            href="/portal/agent"
+            className="rounded-lg border border-[#e5dfd7] bg-white px-4 py-2 text-sm font-semibold text-[#253471]"
+          >
+            Agent information
+          </Link>
+
+          <Link
+            href="/portal/notifications"
+            className="rounded-lg border border-[#e5dfd7] bg-white px-4 py-2 text-sm font-semibold text-[#253471]"
+          >
+            Notifications
+          </Link>
+
+          <Link
+            href="/portal/settings"
+            className="rounded-lg border border-[#e5dfd7] bg-white px-4 py-2 text-sm font-semibold text-[#253471]"
+          >
+            Account preferences
+          </Link>
+        </div>
+      </section>
 
       <Link
         href="/portal"

@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import {
-  requireCommunicationSession,
-  getConversations,
+  requireClientCommunicationSession,
+  getClientConversation,
   getConversationMessages,
   getMessageReceipts,
   sendPortalMessage,
@@ -17,19 +17,7 @@ import {
 } from "@/lib/supabase/communication";
 
 async function requireClient() {
-  const session = await requireCommunicationSession();
-
-  const { data, error } = await session.supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", session.user.id)
-    .single();
-
-  if (error || data?.role !== "client") {
-    throw new Error("Client access required.");
-  }
-
-  return session;
+  return requireClientCommunicationSession();
 }
 
 async function requireConversation(conversationId: string) {
@@ -40,17 +28,7 @@ async function requireConversation(conversationId: string) {
     throw new Error("Invalid conversation.");
   }
 
-  const conversations = await getConversations();
-
-  const conversation = conversations.find(
-    (entry) => entry.id === conversationId
-  );
-
-  if (!conversation) {
-    throw new Error("Conversation unavailable.");
-  }
-
-  return conversation;
+  return getClientConversation(conversationId);
 }
 
 // Load message history.
@@ -61,6 +39,14 @@ export async function loadMessagesAction(
 ) {
   try {
     const { user } = await requireClient();
+
+    if (
+      !Number.isSafeInteger(page) ||
+      page < 0 ||
+      page > 10000
+    ) {
+      throw new Error("Invalid message page.");
+    }
 
     await requireConversation(conversationId);
 
@@ -103,7 +89,8 @@ export async function sendMessageAction(
       typeof requestId !== "string" ||
       !isPortalUuid(requestId) ||
       body.trim().length < 1 ||
-      body.trim().length > 5000
+      body.trim().length > 5000 ||
+      body.includes("\u0000")
     ) {
       return {
         success: false as const,

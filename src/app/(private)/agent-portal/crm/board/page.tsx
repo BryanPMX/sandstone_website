@@ -206,6 +206,7 @@ export default async function AgentBoardPage({
                     name="q"
                     defaultValue={q}
                     maxLength={100}
+                    aria-label="Search opportunity titles"
                     placeholder="Search opportunity titles"
                     className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm"
                 />
@@ -244,6 +245,11 @@ export default async function AgentBoardPage({
                     Totals reflect visible cards only.
                 </p>
             )}
+
+            <p className="text-sm text-gray-500">
+                Showing {opportunities.length} accessible opportunity cards.
+                Pipeline totals above reflect visible cards only.
+            </p>
 
             <p className="text-sm text-gray-500">
                 Drag cards between open stages or use the stage selector.

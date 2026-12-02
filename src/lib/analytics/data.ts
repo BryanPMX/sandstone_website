@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
 import { requireOwnerSession } from "@/lib/supabase/owner-session";
 import { requireAgentSession } from "@/lib/supabase/agent-session";
@@ -14,6 +15,20 @@ export async function getAnalyticsOverview(
   period: AnalyticsPeriod,
   agentId: string | null = null
 ): Promise<AnalyticsOverview> {
+  return loadAnalyticsOverview(
+    scope,
+    period.start,
+    period.end,
+    scope === "owner" ? agentId : null,
+  );
+}
+
+const loadAnalyticsOverview = cache(async (
+  scope: AnalyticsScope,
+  start: string,
+  end: string,
+  agentId: string | null,
+): Promise<AnalyticsOverview> => {
   const session =
     scope === "owner"
       ? await requireOwnerSession()
@@ -22,8 +37,8 @@ export async function getAnalyticsOverview(
   const { data, error } = await session.supabase.rpc(
     "analytics_overview",
     {
-      p_start: period.start,
-      p_end: period.end,
+      p_start: start,
+      p_end: end,
       p_scope: scope,
       p_agent_id: scope === "owner" ? agentId : null,
     }
@@ -48,9 +63,9 @@ export async function getAnalyticsOverview(
   }
 
   return report;
-}
+});
 
-export async function getAnalyticsAgents() {
+export const getAnalyticsAgents = cache(async () => {
   const { supabase } = await requireOwnerSession();
 
   const { data, error } = await supabase
@@ -64,4 +79,4 @@ export async function getAnalyticsAgents() {
   }
 
   return data ?? [];
-}
+});

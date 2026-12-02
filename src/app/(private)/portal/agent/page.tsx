@@ -26,6 +26,19 @@ export default async function MyAgentPage() {
 
   const agent = result.assignment?.agent;
 
+  const assignmentDate = result.assignment?.assignedAt
+    ? new Date(result.assignment.assignedAt)
+    : null;
+
+  const assignedSince =
+    assignmentDate &&
+    Number.isFinite(assignmentDate.getTime())
+      ? new Intl.DateTimeFormat("en-US", {
+          dateStyle: "long",
+          timeZone: "America/Denver",
+        }).format(assignmentDate)
+      : null;
+
   return (
     <div className="space-y-7">
       <Link
@@ -131,7 +144,21 @@ export default async function MyAgentPage() {
                   Sandstone Real Estate Group
                 </p>
 
+                {assignedSince && (
+                  <p className="mt-3 text-xs text-white/70">
+                    Assigned since {assignedSince}
+                  </p>
+                )}
+
                 <div className="mt-5 flex flex-wrap gap-3">
+
+                  <Link
+                    href="/portal/messages"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#d0ae8c] px-4 py-3 text-sm font-semibold text-[#1d2858] transition hover:bg-[#e0c3a7]"
+                  >
+                    <MessageSquare size={16} aria-hidden="true" />
+                    Open Messages
+                  </Link>
                   {agent.phone && (
                     <a
                       href={`tel:${agent.phone}`}
@@ -157,10 +184,68 @@ export default async function MyAgentPage() {
                     className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-sandstone-navy"
                   >
                     <MessageSquare size={16} />
-                    Contact Agent
+                    View Agent Profile
                   </Link>
                 </div>
               </div>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-[#e5dfd7] bg-[#f8f6f3] p-6">
+            <h2 className="text-xl font-bold text-sandstone-navy">
+              Work with your agent
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-gray-600">
+              Keep your property search, appointments, documents,
+              and real estate milestones organized in one place.
+            </p>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                {
+                  title: "My Journey",
+                  description: "Review your milestones",
+                  href: "/portal/journey",
+                },
+                {
+                  title: "Saved Properties",
+                  description: "Review your favorites",
+                  href: "/portal/saved-properties",
+                },
+                {
+                  title: "My Showings",
+                  description: "Manage appointments",
+                  href: "/portal/showings",
+                },
+                {
+                  title: "My Documents",
+                  description: "Access shared documents",
+                  href: "/portal/documents",
+                },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="rounded-xl border border-[#e5dfd7] bg-white p-4 transition hover:border-[#b79678]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-sandstone-navy">
+                      {item.title}
+                    </span>
+
+                    <ArrowRight
+                      size={16}
+                      className="shrink-0 text-sandstone-bronze"
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <p className="mt-2 text-xs text-gray-500">
+                    {item.description}
+                  </p>
+                </Link>
+              ))}
             </div>
           </section>
 

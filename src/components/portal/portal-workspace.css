@@ -1,0 +1,91 @@
+.sandstone-workspace {
+  --workspace-navy: #253471;
+  --workspace-deep-navy: #1d2858;
+  --workspace-gold: #b79678;
+  --workspace-bronze: #8b7355;
+  --workspace-surface: #f8f6f3;
+  --workspace-text: #2d2f36;
+  min-width: 0;
+}
+
+.sandstone-workspace main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sandstone-workspace :where(
+  a, button, input, select, textarea, summary
+):focus-visible {
+  outline: 2px solid #253471;
+  outline-offset: 3px;
+}
+
+.sandstone-workspace aside :where(
+  a, button, summary
+):focus-visible {
+  outline-color: #fff;
+}
+
+.sandstone-workspace :where(input, select, textarea) {
+  max-width: 100%;
+}
+
+.sandstone-workspace :where(button, input, select, textarea) {
+  font: inherit;
+}
+
+.sandstone-workspace button:disabled {
+  cursor: not-allowed;
+}
+
+.sandstone-workspace [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.sandstone-workspace main img {
+  max-width: 100%;
+}
+
+.sandstone-workspace main table {
+  text-align: left;
+}
+
+.sandstone-workspace main th {
+  vertical-align: middle;
+}
+
+.sandstone-workspace main td {
+  vertical-align: top;
+}
+
+.sandstone-workspace main textarea {
+  resize: vertical;
+}
+
+.sandstone-workspace main [id] {
+  scroll-margin-top: 1rem;
+}
+
+@media (max-width: 767px) {
+  .sandstone-workspace :where(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea
+  ) {
+    font-size: 16px;
+  }
+
+  .sandstone-workspace main {
+    padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sandstone-workspace *,
+  .sandstone-workspace *::before,
+  .sandstone-workspace *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

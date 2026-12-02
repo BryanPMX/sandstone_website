@@ -1,10 +1,12 @@
+import WorkspaceNavLink from "@/components/portal/WorkspaceNavLink";
+import "@/components/portal/portal-workspace.css";
 import { Database as MigrationNavIcon } from "lucide-react";
 import { BarChart3 as AnalyticsNavIcon } from "lucide-react";
 import { Workflow as AutomationNavIcon } from "lucide-react";
 import { MessagesSquare as CommunicationNavIcon } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
+
 import {
   LayoutDashboard,
   UsersRound,
@@ -94,7 +96,13 @@ export default async function OwnerLayout({
   const { user } = await requireOwnerSession();
 
   return (
-    <div className="min-h-screen bg-[#f8f6f3] lg:flex">
+    <div className="sandstone-workspace min-h-screen bg-[#f8f6f3] lg:flex">
+      <a
+        href="#owner-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-4"
+      >
+        Skip to main content
+      </a>
       <aside className="bg-[#1d2858] p-6 text-white lg:min-h-screen lg:w-72 lg:shrink-0">
         <p className="text-xs uppercase tracking-[0.25em] text-[#d0ae8c]">
           Sandstone
@@ -109,16 +117,19 @@ export default async function OwnerLayout({
           Exclusive Owner Access
         </div>
 
-        <nav className="mt-8 space-y-2">
+        <nav
+          aria-label="Owner administration"
+          className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1"
+        >
           {navigation.map(({ label, href, icon: Icon }) => (
-            <Link
+            <WorkspaceNavLink
               key={href}
               href={href}
-              className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm transition hover:bg-white/10"
+              className="flex min-w-0 items-center gap-2 rounded-lg px-3 py-3 text-sm transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             >
-              <Icon className="h-5 w-5" />
+              <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
               {label}
-            </Link>
+            </WorkspaceNavLink>
           ))}
         </nav>
 
@@ -140,7 +151,7 @@ export default async function OwnerLayout({
             </p>
           </div>
 
-          <div className="text-right">
+          <div className="min-w-0 break-all text-right">
             <p className="text-xs font-semibold text-[#8b7355]">
               OWNER ADMINISTRATOR
             </p>
@@ -150,7 +161,11 @@ export default async function OwnerLayout({
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1600px] p-5 lg:p-8">
+        <main
+          id="owner-main-content"
+          tabIndex={-1}
+          className="mx-auto min-w-0 max-w-[1600px] p-4 sm:p-6 lg:p-8"
+        >
           {children}
         </main>
       </div>

@@ -195,10 +195,17 @@ export async function cancelShowing(
       .select("id")
       .maybeSingle();
 
-    if (error || !data) {
+    if (error) {
       return {
         success: false,
-        message: "This showing request could not be cancelled.",
+        message: "Unable to cancel your showing request. Please try again.",
+      };
+    }
+
+    if (!data) {
+      return {
+        success: false,
+        message: "This request is no longer available for cancellation. Refresh your showings and contact your agent if needed.",
       };
     }
 

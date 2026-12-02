@@ -265,7 +265,9 @@ function ConversationPanel({
 
       window.requestAnimationFrame(() => {
         bottomRef.current?.scrollIntoView({
-          behavior: "smooth",
+          behavior: window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches ? "auto" : "smooth",
           block: "nearest",
         });
       });
@@ -344,7 +346,10 @@ function ConversationPanel({
 
       <div
         ref={scrollRef}
-        className="h-[440px] overflow-y-auto bg-[#f8f6f3] p-4 sm:p-6"
+        role="region"
+        aria-label="Conversation message history"
+        tabIndex={0}
+        className="h-[clamp(240px,48dvh,560px)] overflow-y-auto overscroll-contain bg-[#f8f6f3] p-3 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#253471] sm:p-6"
       >
         {hasMore && (
           <div className="mb-5 text-center">
@@ -398,9 +403,9 @@ function ConversationPanel({
                     own ? "justify-end" : "justify-start"
                   }`}
                 >
-                  <div className="max-w-[85%] sm:max-w-[75%]">
+                  <div className="min-w-0 max-w-[90%] sm:max-w-[75%]">
                     <div
-                      className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                      className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                         own
                           ? "rounded-br-sm bg-[#253471] text-white"
                           : "rounded-bl-sm border border-[#e5dfd7] bg-white text-[#2d2f36]"
@@ -471,6 +476,7 @@ function ConversationPanel({
 
             <textarea
               id="message-draft"
+              aria-describedby="message-character-count"
               value={draft}
               maxLength={5000}
               rows={3}
@@ -482,8 +488,11 @@ function ConversationPanel({
               className="w-full resize-y rounded-xl border border-[#e5dfd7] p-3 text-sm text-[#2d2f36] outline-none focus:border-[#253471] disabled:bg-gray-50"
             />
 
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <span className="text-xs text-gray-500">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <span
+                id="message-character-count"
+                className="text-xs text-gray-500"
+              >
                 {draft.length.toLocaleString()} / 5,000
               </span>
 
@@ -523,9 +532,14 @@ export default function MessageCenter({
       ""
   );
 
-  const selected = conversations.find(
-    (conversation) => conversation.id === selectedId
-  );
+  const selected =
+    conversations.find(
+      (conversation) => conversation.id === selectedId
+    ) ??
+    conversations.find(
+      (conversation) => conversation.status === "active"
+    ) ??
+    conversations[0];
 
   if (!selected) {
     return (
@@ -565,25 +579,25 @@ export default function MessageCenter({
   }
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="grid min-w-0 gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="rounded-2xl border border-[#e5dfd7] bg-white p-4 shadow-sm">
         <h2 className="mb-4 font-semibold text-[#253471]">
           Conversations
         </h2>
 
-        <div className="space-y-2">
+        <div className="flex gap-2 overflow-x-auto pb-2 xl:block xl:max-h-[65dvh] xl:space-y-2 xl:overflow-y-auto">
           {conversations.map((conversation) => (
             <button
               key={conversation.id}
               type="button"
               aria-pressed={
-                selectedId === conversation.id
+                selected.id === conversation.id
               }
               onClick={() =>
                 setSelectedId(conversation.id)
               }
-              className={`w-full rounded-xl border p-3 text-left ${
-                selectedId === conversation.id
+              className={`w-[220px] shrink-0 rounded-xl border p-3 text-left focus-visible:outline-2 focus-visible:outline-[#253471] xl:w-full ${
+                selected.id === conversation.id
                   ? "border-[#b79678] bg-[#f8f6f3]"
                   : "border-transparent hover:bg-gray-50"
               }`}

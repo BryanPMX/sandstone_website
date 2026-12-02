@@ -32,6 +32,39 @@ const categoryIcons = {
   general: Bell,
 };
 
+function safePortalDestination(value: string | null) {
+  if (!value || !value.startsWith("/portal")) return null;
+
+  if (/[\u0000-\u001f\u007f\\]/.test(value)) {
+    return null;
+  }
+
+  try {
+    const base = "https://portal.invalid";
+    const url = new URL(value, base);
+
+    if (url.origin !== base) return null;
+
+    const allowed = [
+      "/portal",
+      "/portal/agent",
+      "/portal/documents",
+      "/portal/journey",
+      "/portal/messages",
+      "/portal/notifications",
+      "/portal/saved-properties",
+      "/portal/settings",
+      "/portal/showings",
+    ];
+
+    if (!allowed.includes(url.pathname)) return null;
+
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return null;
+  }
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
@@ -52,16 +85,11 @@ export default function NotificationCenter({
 }) {
   const router = useRouter();
 
-  const [filter, setFilter] =
-    useState<"all" | "unread">("all");
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const visible = notifications.filter(
-    (notification) =>
-      filter === "all" || !notification.read_at
-  );
+  const visible = notifications;
 
   async function markRead(id: string) {
     if (busy) return;
@@ -87,7 +115,13 @@ export default function NotificationCenter({
   }
 
   async function markAll() {
-    if (busy) return;
+    if (busy || unreadCount === 0) return;
+
+    if (!window.confirm(
+      "Mark every notification in your account as read?"
+    )) {
+      return;
+    }
 
     setBusy(true);
     setError("");
@@ -112,25 +146,9 @@ export default function NotificationCenter({
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2 rounded-xl border border-[#e5dfd7] bg-white p-1">
-          {(["all", "unread"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={filter === value}
-              onClick={() => setFilter(value)}
-              className={`rounded-lg px-4 py-2 text-sm font-medium ${
-                filter === value
-                  ? "bg-[#253471] text-white"
-                  : "text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              {value === "all"
-                ? "All notifications"
-                : `Unread (${unreadCount})`}
-            </button>
-          ))}
-        </div>
+        <p className="text-sm font-medium text-gray-600">
+          {unreadCount.toLocaleString()} unread across your account
+        </p>
 
         <button
           type="button"
@@ -159,20 +177,20 @@ export default function NotificationCenter({
           </div>
 
           <h2 className="text-xl font-semibold text-[#253471]">
-            {filter === "unread"
-              ? "No unread notifications in this view"
-              : "No notifications yet"}
+            No matching notifications
           </h2>
 
           <p className="mx-auto mt-3 max-w-md text-sm text-gray-500">
-            {filter === "unread"
-              ? "Recent unread notifications will appear here."
-              : "Updates about your real estate journey will appear here."}
+            Try another notification filter.
           </p>
         </div>
       ) : (
         <div className="space-y-3">
           {visible.map((notification) => {
+            const destination = safePortalDestination(
+              notification.destination
+            );
+
             const Icon =
               categoryIcons[
                 notification.category as keyof typeof categoryIcons
@@ -214,9 +232,9 @@ export default function NotificationCenter({
                     </p>
 
                     <div className="mt-4 flex flex-wrap gap-4">
-                      {notification.destination && (
+                      {destination && (
                         <Link
-                          href={notification.destination}
+                          href={destination}
                           className="text-sm font-semibold text-[#253471] hover:underline"
                         >
                           View details
@@ -245,11 +263,7 @@ export default function NotificationCenter({
         </div>
       )}
 
-      {notifications.length >= 100 && (
-        <p className="text-center text-xs text-gray-500">
-          Showing your 100 most recent notifications.
-        </p>
-      )}
+
     </section>
   );
 }

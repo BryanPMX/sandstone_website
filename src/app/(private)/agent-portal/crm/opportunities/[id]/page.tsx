@@ -144,7 +144,7 @@ export default async function AgentOpportunityPage({
 
             {result === "saved" && (
                 <p role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
-                    Opportunity created successfully.
+                    Opportunity saved successfully.
                 </p>
             )}
 
@@ -249,6 +249,13 @@ export default async function AgentOpportunityPage({
                             className="mt-4 inline-block rounded-lg bg-[#253471] px-4 py-2 text-sm text-white"
                         >
                             Open pipeline board
+                        </Link>
+
+                        <Link
+                            href={`/agent-portal/crm/opportunities/new?contact=${opportunity.contact_id}&pipeline=${opportunity.pipeline_id}`}
+                            className="ml-2 mt-4 inline-block rounded-lg border px-4 py-2 text-sm text-[#253471]"
+                        >
+                            Create another opportunity
                         </Link>
                     </section>
                 </div>

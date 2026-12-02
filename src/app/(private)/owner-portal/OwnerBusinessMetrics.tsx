@@ -124,7 +124,9 @@ export default async function OwnerBusinessMetrics() {
                         </p>
 
                         <p className="mt-3 text-3xl font-semibold text-[#253471]">
-                            {metric.value ?? "Unavailable"}
+                            {typeof metric.value === "number"
+                                ? metric.value.toLocaleString("en-US")
+                                : "Unavailable"}
                         </p>
                     </div>
                 ))}
@@ -133,7 +135,7 @@ export default async function OwnerBusinessMetrics() {
             <div className="grid gap-5 lg:grid-cols-2">
                 <section className="rounded-xl border bg-white p-6">
                     <h3 className="font-semibold text-[#253471]">
-                        Agent workload
+                        Client assignment workload
                     </h3>
 
                     <div className="mt-4 space-y-4">
@@ -185,7 +187,10 @@ export default async function OwnerBusinessMetrics() {
                                 </p>
 
                                 <p className="mt-1 text-xs text-gray-500">
-                                    {new Date(event.created_at).toLocaleString()}
+                                    {new Date(event.created_at).toLocaleString(
+                                        "en-US",
+                                        { timeZone: "America/Denver" }
+                                    )}
                                 </p>
                             </div>
                         ))}

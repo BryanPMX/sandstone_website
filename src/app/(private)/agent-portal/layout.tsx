@@ -1,3 +1,5 @@
+import WorkspaceNavLink from "@/components/portal/WorkspaceNavLink";
+import "@/components/portal/portal-workspace.css";
 import { BarChart3 as AnalyticsNavIcon } from "lucide-react";
 import { Workflow as AutomationNavIcon } from "lucide-react";
 import { MessagesSquare as CommunicationNavIcon } from "lucide-react";
@@ -7,7 +9,7 @@ import { MessageSquare as AgentMessageIcon } from "lucide-react";
 import { FolderOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
+
 import { LayoutDashboard, Users, LogOut, CalendarDays, Route } from "lucide-react";
 import { requireAgentSession } from "@/lib/supabase/agent-session";
 import { agentLogout } from "./actions";
@@ -20,6 +22,11 @@ export const metadata: Metadata = {
 };
 
 const navigation = [
+  {
+    label: "My Workspace",
+    href: "/agent-portal/workspace",
+    icon: LayoutDashboard,
+  },
   {
     label: "My Analytics",
     href: "/agent-portal/analytics",
@@ -57,7 +64,13 @@ export default async function AgentPortalLayout({
   const { agent, user } = await requireAgentSession();
 
   return (
-    <div className="min-h-screen bg-[#f8f6f3] lg:flex">
+    <div className="sandstone-workspace min-h-screen bg-[#f8f6f3] lg:flex">
+      <a
+        href="#agent-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-4"
+      >
+        Skip to main content
+      </a>
       <aside className="bg-[#1d2858] p-5 text-white lg:min-h-screen lg:w-64 lg:shrink-0">
         <div className="border-b border-white/15 pb-5">
           <p className="text-xl font-semibold tracking-widest">SANDSTONE</p>
@@ -69,16 +82,16 @@ export default async function AgentPortalLayout({
           </p>
         </div>
 
-        <nav className="mt-5 flex flex-wrap gap-2 lg:flex-col">
+        <nav aria-label="Agent workspace navigation" className="mt-5 flex flex-wrap gap-2 lg:flex-col">
           {navigation.map(({ label, href, icon: Icon }) => (
-            <Link
+            <WorkspaceNavLink
               key={href}
               href={href}
               className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm hover:bg-white/10"
             >
-              <Icon className="h-5 w-5 text-[#d0ae8c]" />
+              <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#d0ae8c]" />
               {label}
-            </Link>
+            </WorkspaceNavLink>
           ))}
         </nav>
 
@@ -101,13 +114,13 @@ export default async function AgentPortalLayout({
             </h1>
           </div>
 
-          <div className="text-right">
+          <div className="min-w-0 break-all text-right">
             <p className="text-sm font-semibold text-[#253471]">{agent.name}</p>
             <p className="text-xs text-gray-500">{user.email}</p>
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <main id="agent-main-content" tabIndex={-1} className="mx-auto min-w-0 max-w-[1600px] p-4 sm:p-6 lg:p-8">
           <div className="mb-5 flex justify-end"><UnreadCounts /></div>{children}
         </main>
 

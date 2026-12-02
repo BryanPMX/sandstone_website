@@ -24,11 +24,28 @@ export default async function SuppressionsPage({
     channel?: string;
     status?: string;
     q?: string;
+    page?: string;
     notice?: string;
   }>;
 }) {
   const params = await searchParams;
   const data = await loadSuppressions(params);
+
+  function pageLink(page: number) {
+    const query = new URLSearchParams();
+
+    for (const key of ["channel", "status", "q"] as const) {
+      const value = params[key];
+
+      if (typeof value === "string" && value) {
+        query.set(key, value);
+      }
+    }
+
+    query.set("page", String(page));
+
+    return `${base}?${query}`;
+  }
 
   const notices: Record<string, string> = {
     suppression_added: "Manual suppression recorded.",
@@ -237,6 +254,35 @@ export default async function SuppressionsPage({
           Counts represent restrictions, not unique recipients.
         </p>
       </section>
+
+      <nav
+        aria-label="Suppression register pages"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-white p-4 text-sm"
+      >
+        <div>
+          <p className="font-medium">
+            {data.pagination.total} matching restrictions
+          </p>
+
+          <p className="mt-1 text-gray-500">
+            Page {data.pagination.page} of {data.pagination.pages}
+          </p>
+        </div>
+
+        <div className="flex gap-4 text-[#253471]">
+          {data.pagination.page > 1 && (
+            <Link href={pageLink(data.pagination.page - 1)}>
+              Previous
+            </Link>
+          )}
+
+          {data.pagination.page < data.pagination.pages && (
+            <Link href={pageLink(data.pagination.page + 1)}>
+              Next
+            </Link>
+          )}
+        </div>
+      </nav>
     </div>
   );
 }

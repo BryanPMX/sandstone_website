@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
 import { requireOwnerSession } from "@/lib/supabase/owner-session";
 import type {
@@ -22,7 +23,7 @@ const batchColumns = [
   "updated_at",
 ].join(",");
 
-export async function getMigrationSettings() {
+export const getMigrationSettings = cache(async () => {
   const { supabase } = await requireOwnerSession();
 
   const { data, error } = await supabase
@@ -38,7 +39,7 @@ export async function getMigrationSettings() {
   }
 
   return data as MigrationSettings;
-}
+});
 
 export async function getMigrationBatches(page = 1) {
   const { supabase } = await requireOwnerSession();

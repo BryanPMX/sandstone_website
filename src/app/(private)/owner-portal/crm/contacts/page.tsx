@@ -21,6 +21,8 @@ export default async function ContactsPage({
         type?: string;
         status?: string;
         assignment?: string;
+        sort?: string;
+        agent?: string;
         page?: string;
         result?: string;
     }>;
@@ -28,7 +30,7 @@ export default async function ContactsPage({
     const filters = await searchParams;
     const { supabase } = await requireOwnerSession();
 
-    const q = (filters.q ?? "")
+    const q = (typeof filters.q === "string" ? filters.q : "")
         .slice(0, 100)
         .replace(/[,%_*()"\\]/g, " ")
         .trim();
@@ -51,6 +53,17 @@ export default async function ContactsPage({
         100000,
         Math.max(1, Math.floor(Number(filters.page) || 1))
     );
+
+    const sort = ["newest", "oldest", "name", "name-desc"]
+        .includes(filters.sort ?? "")
+        ? filters.sort!
+        : "newest";
+
+    const agent =
+        typeof filters.agent === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(filters.agent)
+            ? filters.agent
+            : "";
 
     let query = supabase
         .from("crm_contacts")
@@ -75,6 +88,23 @@ export default async function ContactsPage({
         query = query.is("assigned_agent_id", null);
     }
 
+    if (agent) {
+        query = query.eq("assigned_agent_id", agent);
+    }
+
+    if (sort === "name" || sort === "name-desc") {
+        const ascending = sort === "name";
+
+        query = query
+            .order("last_name", { ascending })
+            .order("first_name", { ascending })
+            .order("id");
+    } else {
+        query = query
+            .order("created_at", { ascending: sort === "oldest" })
+            .order("id", { ascending: sort === "oldest" });
+    }
+
     if (q) {
         const pattern = `%${q}%`;
 
@@ -92,8 +122,6 @@ export default async function ContactsPage({
     const [contacts, total, active, unassigned, agents] =
         await Promise.all([
             query
-                .order("created_at", { ascending: false })
-                .order("id", { ascending: false })
                 .range(
                     (page - 1) * pageSize,
                     page * pageSize - 1
@@ -134,6 +162,8 @@ export default async function ContactsPage({
             type,
             status,
             assignment,
+            sort,
+            agent,
             page: String(next),
         });
 
@@ -211,7 +241,38 @@ export default async function ContactsPage({
                     </select>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <select
+                        name="sort"
+                        defaultValue={sort}
+                        aria-label="Sort contacts"
+                        className={fieldClass}
+                    >
+                        <option value="newest">Newest first</option>
+                        <option value="oldest">Oldest first</option>
+                        <option value="name">Name A-Z</option>
+                        <option value="name-desc">Name Z-A</option>
+                    </select>
+
+                    <select
+                        name="agent"
+                        defaultValue={agent}
+                        aria-label="Assigned employee"
+                        className={fieldClass}
+                    >
+                        <option value="">All employees</option>
+
+                        {Array.from(agentNames.entries())
+                            .sort((a, b) => a[1].localeCompare(b[1]))
+                            .map(([id, name]) => (
+                                <option key={id} value={id}>
+                                    {name}
+                                </option>
+                            ))}
+                    </select>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4">
                     <button className={buttonClass}>Apply filters</button>
                     <Link href={base} className="text-sm text-gray-500">
                         Clear filters
@@ -303,7 +364,7 @@ export default async function ContactsPage({
                         </Link>
                     )}
 
-                    {page < totalPages && (
+                    {page < totalPages && page < 100000 && (
                         <Link href={pageUrl(page + 1)} className="rounded-lg border px-4 py-2">
                             Next
                         </Link>

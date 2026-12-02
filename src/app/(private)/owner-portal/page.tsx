@@ -8,7 +8,7 @@ export default async function OwnerDashboard() {
 
   const { data, error } = await supabase
     .from("agent_accounts")
-    .select("agent_slug, active, must_change_password");
+    .select("agent_slug, active, must_change_password, removed_at");
 
   if (error) {
     throw new Error("Unable to load agent accounts.");
@@ -19,9 +19,17 @@ export default async function OwnerDashboard() {
   const metrics = [
     ["Agent Profiles", agents.length],
     ["Provisioned Accounts", accounts.length],
-    ["Active Accounts", accounts.filter((a) => a.active).length],
+    ["Active Accounts", accounts.filter(
+      (a) => a.active && !a.removed_at && !a.must_change_password
+    ).length],
     ["Password Change Required", accounts.filter(
-      (a) => a.must_change_password
+      (a) => a.active && !a.removed_at && a.must_change_password
+    ).length],
+    ["Inactive Accounts", accounts.filter(
+      (a) => !a.active && !a.removed_at
+    ).length],
+    ["Removed Accounts", accounts.filter(
+      (a) => Boolean(a.removed_at)
     ).length],
   ] as const;
 
@@ -67,6 +75,45 @@ export default async function OwnerDashboard() {
         </Link>
       </section>
     </div>
+      <section className="my-6 rounded-xl border bg-white p-6">
+        <h2 className="text-xl font-semibold text-[#253471]">
+          Executive workspace
+        </h2>
+
+        <p className="mt-2 text-sm text-gray-500">
+          Access business administration and operational tools.
+        </p>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {[
+            ["Client management", "/owner-portal/clients"],
+            ["Agent oversight", "/owner-portal/team"],
+            ["Operations", "/owner-portal/operations"],
+            ["CRM contacts", "/owner-portal/crm/contacts"],
+            ["CRM operations", "/owner-portal/crm/workspace"],
+            ["Sales pipeline", "/owner-portal/crm/board"],
+            ["Transactions", "/owner-portal/crm/transactions"],
+            ["Deadlines", "/owner-portal/crm/transactions/deadlines"],
+            ["Revenue and analytics", "/owner-portal/analytics"],
+            ["Communications", "/owner-portal/communications"],
+            ["Marketing campaigns", "/owner-portal/automation/campaigns"],
+            ["Automation", "/owner-portal/automation"],
+            ["Data migration", "/owner-portal/migration"],
+            ["Account invitations", "/owner-portal/settings/invitations"],
+            ["Administrative audit", "/owner-portal/audit"],
+            ["Account settings", "/owner-portal/settings"],
+          ].map(([label, href]) => (
+            <Link
+              key={href}
+              href={href}
+              className="rounded-lg border px-4 py-4 text-sm font-semibold text-[#253471] hover:bg-[#f8f6f3] focus-visible:outline focus-visible:outline-2"
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <OwnerBusinessMetrics />
         </>
     );

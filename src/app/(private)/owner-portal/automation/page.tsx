@@ -40,6 +40,12 @@ export default async function AutomationPage({
         </p>
 
         <h1 className="mt-2 text-3xl font-semibold">Marketing automation</h1>
+        <Link
+          href="/owner-portal/automation/schedules"
+          className="mt-4 inline-flex rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold"
+        >
+          Workflow schedules
+        </Link>
 
         <p className="mt-2 text-sm text-white/75">
           Design follow-up workflows, manage versions and prepare automated operations.

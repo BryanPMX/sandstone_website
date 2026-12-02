@@ -22,21 +22,75 @@ function safeDestination(value: string | null) {
   return null;
 }
 
-export default async function AgentNotificationsPage() {
+export default async function AgentNotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    filter?: string;
+    page?: string;
+  }>;
+}) {
   const { supabase, user } = await requireAgentSession();
 
-  const { data, error } = await supabase
-    .from("agent_notifications")
-    .select("id, title, body, category, destination, read_at, created_at")
-    .eq("agent_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const params = await searchParams;
 
-  if (error) {
+  const filter = ["all", "unread", "read"].includes(params.filter ?? "")
+    ? params.filter!
+    : "all";
+
+  const pageSize = 50;
+  const requested = Number(params.page ?? "1");
+
+  const page = Number.isSafeInteger(requested) && requested > 0
+    ? Math.min(requested, 10000)
+    : 1;
+
+  let query = supabase
+    .from("agent_notifications")
+    .select(
+      "id, title, body, category, destination, read_at, created_at",
+      { count: "exact" }
+    )
+    .eq("agent_id", user.id);
+
+  if (filter === "unread") {
+    query = query.is("read_at", null);
+  }
+
+  if (filter === "read") {
+    query = query.not("read_at", "is", null);
+  }
+
+  const [result, unreadResult] = await Promise.all([
+    query
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range((page - 1) * pageSize, page * pageSize - 1),
+
+    supabase
+      .from("agent_notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("agent_id", user.id)
+      .is("read_at", null),
+  ]);
+
+  if (result.error || unreadResult.error) {
     throw new Error("Unable to load notifications.");
   }
 
-  const notifications = data ?? [];
+  const notifications = result.data ?? [];
+  const unread = unreadResult.count ?? 0;
+  const total = result.count ?? 0;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+
+  function pageLink(number: number) {
+    return `/agent-portal/notifications?${
+      new URLSearchParams({
+        filter,
+        page: String(number),
+      })
+    }`;
+  }
 
   return (
     <div className="space-y-6">
@@ -49,22 +103,45 @@ export default async function AgentNotificationsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-gray-500">
-          {notifications.filter((n) => !n.read_at).length} unread recent notifications
+          {unread} unread notifications across your account
         </p>
 
         <form action={markAllNotificationsRead}>
           <button className="rounded-lg border bg-white px-4 py-2 text-sm">
             <CheckCheck className="mr-2 inline h-4 w-4" />
-            Mark All as Read
+            Mark All Notifications as Read
           </button>
         </form>
       </div>
+
+      <nav aria-label="Notification filters" className="flex flex-wrap gap-2">
+        {["all", "unread", "read"].map((item) => (
+          <Link
+            key={item}
+            href={`/agent-portal/notifications?filter=${item}`}
+            aria-current={filter === item ? "page" : undefined}
+            className={`rounded-lg border px-4 py-2 text-sm capitalize ${
+              filter === item
+                ? "bg-[#253471] text-white"
+                : "bg-white text-[#253471]"
+            }`}
+          >
+            {item}
+          </Link>
+        ))}
+      </nav>
+
+      <p className="text-sm text-gray-500">
+        {total} matching notifications
+      </p>
 
       {!notifications.length && (
         <section className="rounded-xl border bg-white p-10 text-center">
           <Bell className="mx-auto mb-4 h-10 w-10 text-gray-400" />
           <p className="font-semibold text-[#253471]">
-            You're all caught up.
+            {filter === "unread"
+              ? "No unread notifications on this page."
+              : "No notifications match this page and filter."}
           </p>
         </section>
       )}
@@ -82,7 +159,7 @@ export default async function AgentNotificationsPage() {
             <div className="flex items-start gap-4">
               <Bell className="mt-1 h-5 w-5 text-[#b79678]" />
 
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 break-words">
                 <h2 className="font-bold text-[#253471]">
                   {notification.title}
                 </h2>
@@ -124,6 +201,23 @@ export default async function AgentNotificationsPage() {
           </section>
         );
       })}
+
+      <nav
+        aria-label="Notification pages"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4 text-sm"
+      >
+        {page > 1 ? (
+          <Link href={pageLink(page - 1)}>Previous</Link>
+        ) : <span />}
+
+        <span className="text-gray-500">
+          Page {page} of {pages}
+        </span>
+
+        {page < pages && page < 10000 ? (
+          <Link href={pageLink(page + 1)}>Next</Link>
+        ) : <span />}
+      </nav>
     </div>
   );
 }

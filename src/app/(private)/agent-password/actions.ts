@@ -95,6 +95,19 @@ export async function changeAgentPassword(formData: FormData) {
     fail("account-changed");
   }
 
+  const freshAuthorization = await supabase.rpc(
+    "account_access_authorized"
+  );
+
+  if (
+    freshAuthorization.error ||
+    freshAuthorization.data !== true
+  ) {
+    await verification.auth.signOut({ scope: "local" });
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/login");
+  }
+
   const changed = await verification.auth.updateUser({
     password: parsed.data.password,
   });

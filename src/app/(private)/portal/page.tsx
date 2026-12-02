@@ -1,3 +1,4 @@
+import ProfileCompletion from "@/components/portal/ProfileCompletion";
 import Image from "next/image";
 import Link from "next/link";
 import { AssignedAgentCard } from "@/components/portal/AssignedAgentCard";
@@ -183,6 +184,90 @@ export default async function PortalPage() {
             </p>
           </div>
         ))}
+      </section>
+
+      <ProfileCompletion profile={profile} />
+
+      <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <div className="mb-5">
+          <p className="text-xs font-semibold uppercase tracking-widest text-sandstone-bronze">
+            Your workspace
+          </p>
+
+          <h2 className="mt-2 text-xl font-semibold text-sandstone-navy">
+            Quick Actions
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-500">
+            Everything you need to manage your real estate experience.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {[
+            {
+              title: "Browse properties",
+              description: "Find your next home.",
+              href: "/listings",
+              icon: Heart,
+            },
+            {
+              title: "My showings",
+              description: "Manage your property tours.",
+              href: "/portal/showings",
+              icon: CalendarDays,
+            },
+            {
+              title: "Messages",
+              description: "Connect with your Sandstone team.",
+              href: "/portal/messages",
+              icon: MessageSquare,
+            },
+            {
+              title: "My documents",
+              description: "Access your shared documents.",
+              href: "/portal/documents",
+              icon: FolderClosed,
+            },
+            {
+              title: "Notifications",
+              description: "Stay informed about your account.",
+              href: "/portal/notifications",
+              icon: AlertCircle,
+            },
+            {
+              title: "Account settings",
+              description: "Manage your profile and preferences.",
+              href: "/portal/settings",
+              icon: ArrowRight,
+            },
+          ].map(({ title, description, href, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="group flex items-center gap-4 rounded-xl border border-gray-100 bg-[#f8f6f3] p-4 transition hover:border-[#b79678] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#253471]"
+            >
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-sandstone-navy">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-sandstone-navy">
+                  {title}
+                </p>
+
+                <p className="mt-1 text-xs leading-relaxed text-gray-500">
+                  {description}
+                </p>
+              </div>
+
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-sandstone-bronze"
+                aria-hidden="true"
+              />
+            </Link>
+          ))}
+        </div>
       </section>
 
       <div className="grid gap-6 xl:grid-cols-3">

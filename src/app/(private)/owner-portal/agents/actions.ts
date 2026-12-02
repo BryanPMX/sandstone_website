@@ -163,9 +163,16 @@ export async function createAgentAccount(formData: FormData) {
   finish("created");
 }
 
-export async function suspendAgentAccount(slug: string) {
+export async function suspendAgentAccount(
+  slug: string,
+  formData: FormData
+) {
   const context = await requireOwnerAdmin();
   const account = await getManagedAccount(context, slug);
+
+  if (formData.get("confirm") !== "on") {
+    finish("suspension-confirmation-required");
+  }
 
   if (account.removed_at) {
     finish("removed");

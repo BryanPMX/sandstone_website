@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import { getPortalProfile } from "@/lib/supabase/profile";
 import {
-  getShowingRequests,
+  getShowingPage,
+  getCompletedShowingCount,
+  type ShowingFilter,
+  type ShowingSort,
   getUpcomingShowingCount,
   getPendingShowingCount,
   type ShowingStatus,
@@ -53,18 +56,68 @@ const timeFormatter = new Intl.DateTimeFormat("en-US", {
   timeZoneName: "short",
 });
 
-export default async function MyShowingsPage() {
+type ShowingSearchParameters = {
+  status?: string;
+  sort?: string;
+  page?: string;
+};
+
+export default async function MyShowingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<ShowingSearchParameters>;
+}) {
   await getPortalProfile();
 
-  const [requests, upcoming, pending] = await Promise.all([
-    getShowingRequests().catch(() => null),
-    getUpcomingShowingCount().catch(() => null),
-    getPendingShowingCount().catch(() => null),
-  ]);
+  const params = await searchParams;
 
-  const completed = requests?.filter(
-    (request) => request.status === "completed"
-  ).length ?? null;
+  const allowedStatuses: ShowingFilter[] = [
+    "all",
+    "pending",
+    "confirmed",
+    "declined",
+    "cancelled",
+    "completed",
+  ];
+
+  const status: ShowingFilter = allowedStatuses.includes(
+    params.status as ShowingFilter
+  )
+    ? (params.status as ShowingFilter)
+    : "all";
+
+  const sort: ShowingSort =
+    params.sort === "oldest" ||
+    params.sort === "appointment"
+      ? params.sort
+      : "newest";
+
+  const requestedPage = Number(params.page ?? "1");
+
+  const [result, upcoming, pending, completed] =
+    await Promise.all([
+      getShowingPage({
+        status,
+        sort,
+        page: requestedPage,
+      }).catch(() => null),
+      getUpcomingShowingCount().catch(() => null),
+      getPendingShowingCount().catch(() => null),
+      getCompletedShowingCount().catch(() => null),
+    ]);
+
+  const requests = result?.items ?? null;
+
+  function pageHref(page: number) {
+    const next = new URLSearchParams();
+
+    if (status !== "all") next.set("status", status);
+    if (sort !== "newest") next.set("sort", sort);
+
+    next.set("page", String(page));
+
+    return `/portal/showings?${next.toString()}`;
+  }
 
   const stats = [
     {
@@ -84,9 +137,9 @@ export default async function MyShowingsPage() {
     },
   ];
 
-  const entries = [];
-
-  for (const request of requests ?? []) {
+  async function loadShowing(
+    request: NonNullable<typeof requests>[number]
+  ) {
     const sourceHint =
       request.listing_source === "active" ||
       request.listing_source === "my"
@@ -108,7 +161,28 @@ export default async function MyShowingsPage() {
         ? candidate
         : null;
 
-    entries.push({ request, property });
+    return { request, property };
+  }
+
+  const entries: Awaited<
+    ReturnType<typeof loadShowing>
+  >[] = [];
+
+  const items = requests ?? [];
+  const concurrency = 4;
+
+  for (
+    let offset = 0;
+    offset < items.length;
+    offset += concurrency
+  ) {
+    const batch = await Promise.all(
+      items
+        .slice(offset, offset + concurrency)
+        .map(loadShowing)
+    );
+
+    entries.push(...batch);
   }
 
   return (
@@ -168,6 +242,75 @@ export default async function MyShowingsPage() {
         ))}
       </div>
 
+      <section className="rounded-2xl border border-[#e5dfd7] bg-white p-5">
+        <form
+          method="get"
+          action="/portal/showings"
+          className="grid gap-4 sm:grid-cols-[1fr_1fr_auto]"
+        >
+          <label className="block">
+            <span className="text-sm font-semibold text-sandstone-navy">
+              Showing status
+            </span>
+
+            <select
+              name="status"
+              defaultValue={status}
+              className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm"
+            >
+              <option value="all">All showings</option>
+              <option value="pending">Pending approval</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="declined">Declined</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-semibold text-sandstone-navy">
+              Sort by
+            </span>
+
+            <select
+              name="sort"
+              defaultValue={sort}
+              className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm"
+            >
+              <option value="newest">Recently requested</option>
+              <option value="oldest">Oldest requests</option>
+              <option value="appointment">
+                Preferred appointment date
+              </option>
+            </select>
+          </label>
+
+          <button
+            type="submit"
+            className="self-end rounded-xl bg-sandstone-navy px-5 py-3 text-sm font-semibold text-white hover:opacity-90"
+          >
+            Apply
+          </button>
+        </form>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-gray-500">
+            {result
+              ? `${result.total} matching showing ${result.total === 1 ? "request" : "requests"}`
+              : "Showing count unavailable"}
+          </p>
+
+          {(status !== "all" || sort !== "newest") && (
+            <Link
+              href="/portal/showings"
+              className="text-sm font-semibold text-sandstone-navy hover:underline"
+            >
+              Clear filters
+            </Link>
+          )}
+        </div>
+      </section>
+
       <section className="space-y-4">
         <h2 className="font-heading text-xl font-bold text-sandstone-navy">
           Your showing requests
@@ -180,6 +323,29 @@ export default async function MyShowingsPage() {
               Unable to load your showing requests. Please refresh
               and try again.
             </p>
+          </div>
+        ) : entries.length === 0 && status !== "all" ? (
+          <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+            <CalendarDays
+              size={30}
+              className="mx-auto text-sandstone-bronze"
+              aria-hidden="true"
+            />
+
+            <h3 className="mt-4 text-lg font-semibold text-sandstone-navy">
+              No matching showing requests
+            </h3>
+
+            <p className="mt-2 text-sm text-gray-500">
+              There are no showing requests with this status.
+            </p>
+
+            <Link
+              href="/portal/showings"
+              className="mt-5 inline-flex rounded-xl bg-sandstone-navy px-5 py-3 text-sm font-semibold text-white"
+            >
+              View all showings
+            </Link>
           </div>
         ) : entries.length === 0 ? (
           <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
@@ -293,8 +459,49 @@ export default async function MyShowingsPage() {
                   </div>
 
                   {request.status === "pending" && (
-                    <p className="mb-4 text-xs text-amber-700">
-                      Your appointment is awaiting agent approval.
+                    <p className="mb-4 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
+                      Your preferred appointment is awaiting agent approval.
+                      Please wait for confirmation before attending.
+                      You can cancel this pending request below.
+                    </p>
+                  )}
+
+                  {request.status === "confirmed" && (
+                    <div className="mb-4 rounded-lg bg-green-50 p-3 text-xs leading-relaxed text-green-800">
+                      {appointment.getTime() > Date.now()
+                        ? "Your showing is confirmed."
+                        : "The scheduled appointment time has passed."}
+                      {" "}Contact your agent if you need to change
+                      or cancel this appointment.
+                    </div>
+                  )}
+
+                  {request.status === "declined" && (
+                    <p className="mb-4 rounded-lg bg-red-50 p-3 text-xs leading-relaxed text-red-700">
+                      This appointment request was declined.
+                      Contact your agent to discuss another time.
+                    </p>
+                  )}
+
+                  {request.status === "cancelled" && (
+                    <p className="mb-4 rounded-lg bg-gray-50 p-3 text-xs leading-relaxed text-gray-600">
+                      This request has been cancelled.
+                      It remains in your showing history.
+                    </p>
+                  )}
+
+                  {request.status === "completed" && (
+                    <p className="mb-4 rounded-lg bg-blue-50 p-3 text-xs leading-relaxed text-blue-800">
+                      This showing has been marked completed.
+                      Message your agent to discuss the property
+                      or your next steps.
+                    </p>
+                  )}
+
+                  {!property && (
+                    <p className="mb-4 text-xs leading-relaxed text-gray-500">
+                      Current listing details are unavailable.
+                      Your showing record has been preserved.
                     </p>
                   )}
 
@@ -318,6 +525,77 @@ export default async function MyShowingsPage() {
             })}
           </div>
         )}
+      </section>
+
+      {result && result.pageCount > 1 && (
+        <nav
+          aria-label="Showing request pages"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4"
+        >
+          {result.page > 1 ? (
+            <Link
+              href={pageHref(result.page - 1)}
+              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-sandstone-navy"
+            >
+              Previous
+            </Link>
+          ) : (
+            <span className="px-4 py-2 text-sm text-gray-400">
+              Previous
+            </span>
+          )}
+
+          <p className="text-sm text-gray-600">
+            Page {result.page} of {result.pageCount}
+          </p>
+
+          {result.page < result.pageCount ? (
+            <Link
+              href={pageHref(result.page + 1)}
+              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-sandstone-navy"
+            >
+              Next
+            </Link>
+          ) : (
+            <span className="px-4 py-2 text-sm text-gray-400">
+              Next
+            </span>
+          )}
+        </nav>
+      )}
+
+      <section className="rounded-2xl border border-[#e5dfd7] bg-[#f8f6f3] p-6">
+        <h2 className="text-lg font-semibold text-sandstone-navy">
+          Need help planning your next showing?
+        </h2>
+
+        <p className="mt-2 text-sm leading-relaxed text-gray-600">
+          Review your favorite properties or connect with your
+          Sandstone agent to discuss availability and appointments.
+        </p>
+
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link
+            href="/portal/messages"
+            className="rounded-xl bg-sandstone-navy px-4 py-3 text-sm font-semibold text-white"
+          >
+            Message my team
+          </Link>
+
+          <Link
+            href="/portal/saved-properties"
+            className="rounded-xl border border-[#d0ae8c] bg-white px-4 py-3 text-sm font-semibold text-sandstone-navy"
+          >
+            Saved properties
+          </Link>
+
+          <Link
+            href="/portal/agent"
+            className="rounded-xl border border-[#d0ae8c] bg-white px-4 py-3 text-sm font-semibold text-sandstone-navy"
+          >
+            My agent
+          </Link>
+        </div>
       </section>
     </div>
   );

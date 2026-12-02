@@ -94,6 +94,18 @@ export default async function NewLeadPage({
 
             <ResultMessage result={result} />
 
+            <div className="rounded-xl border bg-white p-4 text-sm text-gray-600">
+                The contact selector displays up to 1,000 contacts.
+                If your contact is not listed, locate their profile in the{" "}
+                <Link
+                    href="/owner-portal/crm/contacts"
+                    className="font-medium text-[#253471] underline"
+                >
+                    CRM contact directory
+                </Link>
+                {" "}and create the lead directly from that profile.
+            </div>
+
             {!contacts.length && (
                 <div className="rounded-lg border bg-amber-50 p-4 text-sm">
                     Create a CRM contact before creating a lead.

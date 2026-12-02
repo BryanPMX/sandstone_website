@@ -95,6 +95,33 @@ export default function AccountSettings({
   const [options, setOptions] =
     useState(preferences);
 
+  const [savedProfile, setSavedProfile] = useState(profile);
+  const [savedPreferences, setSavedPreferences] = useState(preferences);
+
+  const profileDirty = Boolean(
+    savedProfile &&
+      (
+        firstName.trim() !== savedProfile.firstName.trim() ||
+        lastName.trim() !== savedProfile.lastName.trim() ||
+        interest !== savedProfile.interest
+      )
+  );
+
+  const preferencesDirty = Boolean(
+    options &&
+      savedPreferences &&
+      preferenceOptions.some(
+        ({ key }) => options[key] !== savedPreferences[key]
+      )
+  );
+
+  const profileValid =
+    firstName.trim().length > 0 &&
+    firstName.trim().length <= 100 &&
+    lastName.trim().length > 0 &&
+    lastName.trim().length <= 100 &&
+    ["buying", "selling", "both", "browsing"].includes(interest);
+
   const [savingProfile, setSavingProfile] =
     useState(false);
 
@@ -108,7 +135,7 @@ export default function AccountSettings({
     useState<{ success: boolean; message: string } | null>(null);
 
   async function saveProfile() {
-    if (savingProfile) return;
+    if (savingProfile || !profileDirty || !profileValid) return;
 
     setSavingProfile(true);
     setProfileStatus(null);
@@ -127,7 +154,18 @@ export default function AccountSettings({
           : result.error,
       });
 
-      if (result.success) router.refresh();
+      if (result.success) {
+        const updated = {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          interest,
+        };
+
+        setFirstName(updated.firstName);
+        setLastName(updated.lastName);
+        setSavedProfile(updated);
+        router.refresh();
+      }
     } catch {
       setProfileStatus({
         success: false,
@@ -139,7 +177,7 @@ export default function AccountSettings({
   }
 
   async function savePreferences() {
-    if (!options || savingPreferences) return;
+    if (!options || savingPreferences || !preferencesDirty) return;
 
     setSavingPreferences(true);
     setPreferenceStatus(null);
@@ -155,7 +193,10 @@ export default function AccountSettings({
           : result.error,
       });
 
-      if (result.success) router.refresh();
+      if (result.success) {
+        setSavedPreferences({ ...options });
+        router.refresh();
+      }
     } catch {
       setPreferenceStatus({
         success: false,
@@ -202,6 +243,7 @@ export default function AccountSettings({
                 <input
                   required
                   maxLength={100}
+                  autoComplete="given-name"
                   value={firstName}
                   disabled={savingProfile}
                   onChange={(event) =>
@@ -217,6 +259,7 @@ export default function AccountSettings({
                 <input
                   required
                   maxLength={100}
+                  autoComplete="family-name"
                   value={lastName}
                   disabled={savingProfile}
                   onChange={(event) =>
@@ -277,13 +320,38 @@ export default function AccountSettings({
               </p>
             )}
 
-            <button
-              type="submit"
-              disabled={savingProfile}
-              className={buttonClass}
-            >
-              {savingProfile ? "Saving..." : "Save profile"}
-            </button>
+            {profileDirty && (
+              <p role="status" className="text-sm text-[#8b7355]">
+                You have unsaved profile changes.
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={savingProfile || !profileDirty || !profileValid}
+                className={buttonClass}
+              >
+                {savingProfile ? "Saving..." : "Save profile"}
+              </button>
+
+              {profileDirty && (
+                <button
+                  type="button"
+                  disabled={savingProfile}
+                  onClick={() => {
+                    if (!savedProfile) return;
+                    setFirstName(savedProfile.firstName);
+                    setLastName(savedProfile.lastName);
+                    setInterest(savedProfile.interest);
+                    setProfileStatus(null);
+                  }}
+                  className="rounded-xl border border-[#e5dfd7] px-5 py-3 text-sm font-semibold text-[#253471] disabled:opacity-50"
+                >
+                  Discard changes
+                </button>
+              )}
+            </div>
           </form>
         )}
       </section>
@@ -372,9 +440,29 @@ export default function AccountSettings({
               </p>
             )}
 
+            {preferencesDirty && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                <p role="status" className="text-sm text-[#8b7355]">
+                  You have unsaved preference changes.
+                </p>
+
+                <button
+                  type="button"
+                  disabled={savingPreferences}
+                  onClick={() => {
+                    setOptions(savedPreferences);
+                    setPreferenceStatus(null);
+                  }}
+                  className="text-sm font-semibold text-[#253471] hover:underline disabled:opacity-50"
+                >
+                  Discard changes
+                </button>
+              </div>
+            )}
+
             <button
               type="submit"
-              disabled={savingPreferences}
+              disabled={savingPreferences || !preferencesDirty}
               className={`${buttonClass} mt-5`}
             >
               {savingPreferences
@@ -432,7 +520,7 @@ export default function AccountSettings({
             </p>
 
             <p className="mt-1 text-sm text-gray-500">
-              To reset your password, use the existing
+              If you forget your password, use the existing
               password recovery option on the sign-in page
               after signing out.
             </p>

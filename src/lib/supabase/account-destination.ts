@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { hasAccountAccess } from "@/lib/supabase/account-access";
 
 export async function getAccountDestination() {
   const supabase = await createClient();
@@ -13,6 +14,13 @@ export async function getAccountDestination() {
     user.is_anonymous ||
     !user.email_confirmed_at
   ) {
+    return "/login";
+  }
+
+
+
+  if (!(await hasAccountAccess(supabase))) {
+    await supabase.auth.signOut({ scope: "local" });
     return "/login";
   }
 

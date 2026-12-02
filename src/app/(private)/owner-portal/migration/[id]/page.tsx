@@ -623,6 +623,21 @@ export default async function MigrationBatchPage({
       </Section>
 
       <Section title="6. Reconciliation and reporting">
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href={`${destination}/recovery`}
+            className="rounded-lg border bg-white px-4 py-3 text-sm font-semibold text-[#253471]"
+          >
+            Failed-row recovery
+          </Link>
+
+          <Link
+            href={`${destination}/retention`}
+            className="rounded-lg border bg-white px-4 py-3 text-sm font-semibold text-[#253471]"
+          >
+            Staging data retention
+          </Link>
+        </div>
         <p className="text-sm text-gray-600">
           Review recorded outcomes, external identifiers, change
           history and rollback conflicts.

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { logoutAction } from "@/actions/auth";
@@ -71,15 +71,89 @@ export default function PortalSidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const media = window.matchMedia("(min-width: 1024px)");
+
+    if (media.matches) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function closeMenu() {
+      setMobileOpen(false);
+      menuButton.current?.focus();
+    }
+
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const items = [
+        menuButton.current,
+        ...Array.from(
+          sidebarRef.current?.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled])'
+          ) ?? []
+        ),
+      ].filter(
+        (item): item is HTMLElement =>
+          item !== null && item.getClientRects().length > 0
+      );
+
+      const first = items[0];
+      const last = items[items.length - 1];
+
+      if (!first || !last) return;
+
+      if (
+        event.shiftKey &&
+        document.activeElement === first
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === last
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function handleResize(event: MediaQueryListEvent) {
+      if (event.matches) setMobileOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKey);
+    media.addEventListener("change", handleResize);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKey);
+      media.removeEventListener("change", handleResize);
+    };
+  }, [mobileOpen]);
+
   return (
     <>
       <button
+        ref={menuButton}
         type="button"
-        onClick={() => setMobileOpen(!mobileOpen)}
+        onClick={() => setMobileOpen((open) => !open)}
         aria-label={mobileOpen ? "Close portal menu" : "Open portal menu"}
         aria-expanded={mobileOpen}
         aria-controls="portal-sidebar"
-        className="fixed left-4 top-4 z-[60] flex h-11 w-11 items-center justify-center rounded-xl bg-sandstone-navy text-white shadow-lg lg:hidden"
+        className="fixed left-4 top-4 z-[60] flex h-11 w-11 items-center justify-center rounded-xl bg-sandstone-navy text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b79678] lg:hidden"
       >
         {mobileOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
@@ -88,14 +162,19 @@ export default function PortalSidebar() {
         <button
           type="button"
           aria-label="Close navigation"
-          onClick={() => setMobileOpen(false)}
+          tabIndex={-1}
+          onClick={() => {
+            setMobileOpen(false);
+            menuButton.current?.focus();
+          }}
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
         />
       )}
 
       <aside
+        ref={sidebarRef}
         id="portal-sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col overflow-y-auto bg-[#253471] text-white transition-transform duration-300 lg:visible lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(280px,85vw)] flex-col overflow-y-auto overscroll-contain bg-[#253471] text-white transition-transform duration-300 motion-reduce:transition-none lg:visible lg:sticky lg:top-0 lg:h-dvh lg:w-[260px] lg:shrink-0 lg:translate-x-0 ${
           mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
       >
@@ -142,7 +221,7 @@ export default function PortalSidebar() {
                       href={href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
-                      className={`relative flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition ${
+                      className={`relative flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d0ae8c] ${
                         active
                           ? "bg-white/15 text-white"
                           : "text-white/70 hover:bg-white/10 hover:text-white"
@@ -170,6 +249,7 @@ export default function PortalSidebar() {
         <div className="space-y-1 border-t border-white/10 p-4">
           <Link
             href="/"
+            onClick={() => setMobileOpen(false)}
             className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/70 hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />

@@ -41,6 +41,7 @@ export const mappingFields: Record<
     "title",
     "estimated_value",
     "expected_close_date",
+    "closed_at",
     "property_address",
     "status",
     "lost_reason",
@@ -57,6 +58,7 @@ export const mappingFields: Record<
     "stage_slug",
     "stage_order",
     "stage_probability",
+    "stages_json",
     "stage_type",
   ],
   tags: [

@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { hasAccountAccess } from "@/lib/supabase/account-access";
 
 export type Conversation = {
   id: string;
@@ -73,8 +74,30 @@ export const requireCommunicationSession = cache(async () => {
     throw new Error("Authentication required.");
   }
 
+  if (!(await hasAccountAccess(supabase))) {
+    throw new Error("Account access unavailable.");
+  }
+
   return { supabase, user };
 });
+
+export const requireClientCommunicationSession = cache(
+  async () => {
+    const session = await requireCommunicationSession();
+
+    const { data, error } = await session.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (error || data?.role !== "client") {
+      throw new Error("Client access required.");
+    }
+
+    return session;
+  }
+);
 
 // Conversations
 
@@ -113,6 +136,33 @@ export const getActiveConversation = cache(async () => {
 
   return data as Conversation | null;
 });
+
+export async function getClientConversation(
+  conversationId: string
+) {
+  if (
+    typeof conversationId !== "string" ||
+    !isPortalUuid(conversationId)
+  ) {
+    throw new Error("Invalid conversation.");
+  }
+
+  const { supabase, user } =
+    await requireClientCommunicationSession();
+
+  const { data, error } = await supabase
+    .from("conversations")
+    .select("id, agent_slug, status, created_at")
+    .eq("id", conversationId)
+    .eq("client_id", user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    throw new Error("Conversation unavailable.");
+  }
+
+  return data as Conversation;
+}
 
 // Message history
 
@@ -562,3 +612,61 @@ export async function updateClientProfile(input: {
     throw new Error("Unable to update profile.");
   }
 }
+
+export type ClientNotificationFilter =
+  | "all"
+  | "unread"
+  | "read";
+
+export const getFilteredClientNotifications = cache(
+  async (
+    filter: ClientNotificationFilter,
+    page: number
+  ) => {
+    const { supabase, user } =
+      await requireClientCommunicationSession();
+
+    const pageSize = 50;
+
+    const safePage = Number.isSafeInteger(page)
+      ? Math.max(1, Math.min(10000, page))
+      : 1;
+
+    let query = supabase
+      .from("client_notifications")
+      .select(
+        "id, title, body, category, destination, read_at, created_at",
+        { count: "exact" }
+      )
+      .eq("user_id", user.id);
+
+    if (filter === "unread") {
+      query = query.is("read_at", null);
+    }
+
+    if (filter === "read") {
+      query = query.not("read_at", "is", null);
+    }
+
+    const start = (safePage - 1) * pageSize;
+
+    const { data, count, error } = await query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, start + pageSize - 1);
+
+    if (error || count === null) {
+      throw new Error("Unable to load notifications.");
+    }
+
+    return {
+      notifications: (data ?? []) as ClientNotification[],
+      total: count,
+      page: safePage,
+      totalPages: Math.max(
+        1,
+        Math.ceil(count / pageSize)
+      ),
+    };
+  }
+);

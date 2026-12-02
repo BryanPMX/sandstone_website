@@ -215,6 +215,7 @@ export default async function AgentTransactionsPage({
                     name="q"
                     defaultValue={q}
                     maxLength={100}
+                    aria-label="Search property address"
                     placeholder="Search property address"
                     className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm"
                 />

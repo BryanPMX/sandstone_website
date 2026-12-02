@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOwnerClient } from "@/lib/supabase/owner-clients";
 import { updateClientAssignment } from "../actions";
+import { ClientAccountAccess } from "@/components/auth/ClientAccountAccess";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,27 @@ export default async function OwnerClientPage({
 
     const current = client.assignment?.agent_slug ?? "";
 
+    const suspended = Boolean(
+        client.account.bannedUntil &&
+        new Date(client.account.bannedUntil).getTime() > Date.now()
+    );
+
+    const accountStatus = suspended
+        ? "Suspended"
+        : client.account.emailConfirmed
+            ? "Email verified"
+            : "Email verification pending";
+
+    function formatAccountDate(value: string | null) {
+        if (!value) return "Not recorded";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? "Unavailable"
+            : date.toLocaleString();
+    }
+
     return (
         <div className="space-y-6">
             <Link href="/owner-portal/clients" className="text-sm text-[#253471]">
@@ -81,6 +103,89 @@ export default async function OwnerClientPage({
                     Interest: {client.profile.interest ?? "Not specified"}
                 </p>
             </header>
+
+            <section className="rounded-xl border bg-white p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 className="font-semibold text-[#253471]">
+                            Client account
+                        </h2>
+
+                        <p className="mt-2 text-sm text-gray-500">
+                            Authentication status and account history.
+                        </p>
+                    </div>
+
+                    <span
+                        className={`rounded-full px-3 py-2 text-xs font-semibold ${
+                            suspended
+                                ? "bg-red-50 text-red-700"
+                                : client.account.emailConfirmed
+                                    ? "bg-green-50 text-green-700"
+                                    : "bg-amber-50 text-amber-800"
+                        }`}
+                    >
+                        {accountStatus}
+                    </span>
+                </div>
+
+                <dl className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    {[
+                        {
+                            label: "Email verification",
+                            value: client.account.emailConfirmed
+                                ? "Verified"
+                                : "Pending",
+                        },
+                        {
+                            label: "Account created",
+                            value: formatAccountDate(
+                                client.account.createdAt
+                            ),
+                        },
+                        {
+                            label: "Last sign-in",
+                            value: formatAccountDate(
+                                client.account.lastSignInAt
+                            ),
+                        },
+                        {
+                            label: "Authentication suspension",
+                            value: suspended
+                                ? "Suspended"
+                                : "Not suspended",
+                        },
+                    ].map((item) => (
+                        <div
+                            key={item.label}
+                            className="rounded-lg bg-[#f8f6f3] p-4"
+                        >
+                            <dt className="text-xs text-gray-500">
+                                {item.label}
+                            </dt>
+
+                            <dd className="mt-2 break-words text-sm font-semibold text-[#253471]">
+                                {item.value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+
+                <div className="mt-5 rounded-lg border border-[#e5dfd7] p-4">
+                    <h3 className="text-sm font-semibold text-[#253471]">
+                        Account access and business records
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                        Authentication access is managed separately from
+                        the client&apos;s business records. Agent assignments,
+                        documents, property history, and CRM information
+                        must be retained when account access is suspended.
+                    </p>
+                </div>
+            </section>
+
+            <ClientAccountAccess clientId={id} />
 
             <nav className="flex flex-wrap gap-3">
                 <Link

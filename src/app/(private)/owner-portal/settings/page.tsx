@@ -1,3 +1,6 @@
+import SessionSecurity from "@/components/auth/SessionSecurity";
+import { revokeOwnerSessions } from "@/actions/session-security";
+
 import Link from "next/link";
 import { requireOwnerSession } from "@/lib/supabase/owner-session";
 
@@ -7,6 +10,18 @@ export default async function OwnerSettingsPage() {
     const { user } = await requireOwnerSession();
 
     const sections = [
+        {
+            title: "Account invitations",
+            description: "Prepare and manage client and employee invitation drafts.",
+            href: "/owner-portal/settings/invitations",
+            action: "Manage invitations",
+        },
+        {
+            title: "Password management",
+            description: "Update your owner account password securely.",
+            href: "/owner-portal/settings/password",
+            action: "Change password",
+        },
         {
             title: "Employee administration",
             description: "Manage authorized employee accounts and account access.",
@@ -68,7 +83,9 @@ export default async function OwnerSettingsPage() {
                 </p>
             </section>
 
-            <section className="grid gap-4 md:grid-cols-2">
+            <SessionSecurity action={revokeOwnerSessions} />
+
+      <section className="grid gap-4 md:grid-cols-2">
                 {sections.map(section => (
                     <article
                         key={section.title}

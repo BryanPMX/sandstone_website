@@ -1,3 +1,6 @@
+import SessionSecurity from "@/components/auth/SessionSecurity";
+import { revokeAgentSessions } from "@/actions/session-security";
+
 import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
 import { requireAgentSession } from "@/lib/supabase/agent-session";
@@ -82,7 +85,9 @@ export default async function AgentSettingsPage() {
       </section>
 
       <a href="/agent-portal/settings/password" className="block underline text-[#253471]">Change password</a>
-<form
+<SessionSecurity action={revokeAgentSessions} />
+
+      <form
         action={saveAgentPreferences}
         className="space-y-5 rounded-xl border bg-white p-6"
       >

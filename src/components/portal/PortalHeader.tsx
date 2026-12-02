@@ -8,6 +8,7 @@ type PortalHeaderProps = {
   fullName: string;
   email: string;
   initials: string;
+  unreadNotifications: number | null;
 };
 
 const pageTitles: Record<string, string> = {
@@ -20,18 +21,29 @@ const pageTitles: Record<string, string> = {
   "/portal/messages": "Messages",
   "/portal/notifications": "Notifications",
   "/portal/settings": "Settings",
+  "/portal/settings/password": "Change Password",
 };
 
 export default function PortalHeader({
   fullName,
   email,
   initials,
+  unreadNotifications,
 }: PortalHeaderProps) {
   const pathname = usePathname();
-  const title = pageTitles[pathname] ?? "Client Portal";
+  const title =
+    pageTitles[pathname] ??
+    Object.entries(pageTitles)
+      .filter(([path]) => path !== "/portal")
+      .sort(([a], [b]) => b.length - a.length)
+      .find(([path]) => pathname.startsWith(`${path}/`))?.[1] ??
+    "Client Portal";
+
+  const hasUnread =
+    unreadNotifications !== null && unreadNotifications > 0;
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-[76px] items-center justify-between gap-3 border-b border-gray-200 bg-white px-5 pl-20 sm:px-8 sm:pl-20 lg:pl-8">
+    <header className="sticky top-0 z-30 flex min-h-[76px] items-center justify-between gap-3 border-b border-gray-200 bg-white px-3 pl-20 sm:px-8 sm:pl-20 lg:pl-8">
       <div className="min-w-0">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sandstone-bronze">
           Client Portal
@@ -45,10 +57,25 @@ export default function PortalHeader({
       <div className="flex min-w-0 items-center gap-3 sm:gap-5">
         <Link
           href="/portal/notifications"
-          aria-label="Notifications"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-sandstone-navy transition hover:bg-[#f8f6f3]"
+          aria-label={
+            unreadNotifications === null
+              ? "Notifications"
+              : `Notifications, ${unreadNotifications} unread`
+          }
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-sandstone-navy transition hover:bg-[#f8f6f3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#253471]"
         >
-          <Bell className="h-5 w-5" />
+          <Bell className="h-5 w-5" aria-hidden="true" />
+
+          {hasUnread && (
+            <span
+              aria-hidden="true"
+              className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[#253471] px-1 text-[10px] font-bold text-white ring-2 ring-white"
+            >
+              {unreadNotifications! > 99
+                ? "99+"
+                : unreadNotifications}
+            </span>
+          )}
         </Link>
 
         <div className="hidden h-9 w-px bg-gray-200 sm:block" />
@@ -56,7 +83,7 @@ export default function PortalHeader({
         <Link
           href="/portal/settings"
           aria-label="Account settings"
-          className="flex min-w-0 items-center gap-3"
+          className="flex min-w-0 items-center gap-3 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#253471]"
         >
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#eee4d9] text-sm font-bold text-sandstone-navy">
             {initials}
