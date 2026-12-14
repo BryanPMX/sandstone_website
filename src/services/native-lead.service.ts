@@ -2,12 +2,14 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 import type { LeadFormType } from "@/types";
+import type { LeadSourceMetadata } from "@/lib/lead-source-validation";
 
 export type NativeLeadFormType =
   | LeadFormType
   | "listing_inquiry";
 
 export interface NativeLeadPayload {
+  sourceTracking?: LeadSourceMetadata;
   firstName: string;
   lastName: string;
   email: string;

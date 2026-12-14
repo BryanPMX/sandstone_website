@@ -1,4 +1,10 @@
 import Link from "next/link";
+import {
+    getWebsiteLeadSources,
+    getWebsiteFormLabel,
+    getWebsitePageLabel,
+    getOriginatingAgent,
+} from "@/lib/supabase/crm-lead-sources";
 import { notFound } from "next/navigation";
 import { requireOwnerSession } from "@/lib/supabase/owner-session";
 import { manageLead } from "../actions";
@@ -52,6 +58,9 @@ export default async function LeadProfilePage({
     if (!record.data) notFound();
 
     const lead = record.data;
+
+    const websiteSources = await getWebsiteLeadSources([id]);
+    const websiteSource = websiteSources.get(id);
 
     const [contact, activities, pipelines, opportunity] =
         await Promise.all([
@@ -216,6 +225,64 @@ export default async function LeadProfilePage({
                                     {lead.notes ?? "No notes recorded."}
                                 </p>
                             </div>
+                        )}
+                    </section>
+
+                    <section className={panelClass}>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h2 className="text-lg font-semibold text-[#253471]">
+                                Original website submission
+                            </h2>
+
+                            <span className="rounded-full bg-[#f8f6f3] px-3 py-1 text-xs font-medium text-[#253471]">
+                                Read-only
+                            </span>
+                        </div>
+
+                        {websiteSource ? (
+                            <>
+                                <dl className="mt-5 grid gap-5 sm:grid-cols-2">
+                                    {[
+                                        ["Submission source", "Sandstone Website"],
+                                        ["Form submitted", getWebsiteFormLabel(websiteSource)],
+                                        ["Originating page", getWebsitePageLabel(websiteSource)],
+                                        ["Page path", websiteSource.page_path],
+                                        ["Page title", websiteSource.page_title],
+                                        ["Submitted on", formatDate(websiteSource.submitted_at)],
+                                        ["Reported agent reference", getOriginatingAgent(websiteSource)],
+                                        ["Form reference", websiteSource.mapping_reference],
+                                        ["Property listing", websiteSource.listing_title],
+                                        ["Referral domain", websiteSource.referrer_domain],
+                                        ["Campaign source", websiteSource.utm_source],
+                                        ["Campaign medium", websiteSource.utm_medium],
+                                        ["Campaign name", websiteSource.utm_campaign],
+                                        ["Campaign content", websiteSource.utm_content],
+                                        ["Campaign term", websiteSource.utm_term],
+                                    ].map(([label, value]) => (
+                                        <div key={label} className="min-w-0">
+                                            <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                                                {label}
+                                            </dt>
+
+                                            <dd className="mt-1 break-words text-sm font-medium text-[#253471]">
+                                                {value || "Not recorded"}
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+
+                                <div className="mt-6 rounded-lg bg-[#f8f6f3] p-4 text-xs leading-relaxed text-gray-600">
+                                    Original submission information is preserved
+                                    separately from editable CRM lead details.
+                                    Browser-reported attribution does not determine
+                                    agent assignment.
+                                </div>
+                            </>
+                        ) : (
+                            <p className="mt-4 text-sm text-gray-500">
+                                No native website submission is associated with
+                                this lead.
+                            </p>
                         )}
                     </section>
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { collectLeadSource } from "@/lib/lead-source-tracking";
+
 import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -107,6 +109,7 @@ export function LeadCaptureSection({
   }, [state]);
 
   const submitWithRequestKey = (formData: FormData) => {
+    collectLeadSource(formData);
     const fingerprint = JSON.stringify(
       Array.from(formData.entries()).filter(
         ([name]) =>

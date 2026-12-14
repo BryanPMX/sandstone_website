@@ -25,7 +25,7 @@ export default function PcsHelpPage() {
           showAside={false}
           ctaLabel="REQUEST PCS SUPPORT"
           messagePlaceholder="Share your PCS status, expected move date, and any special housing requirements..."
-          mappingReference="GoHighLevel PCS Help"
+          mappingReference="PCS Help"
           turnstileSiteKey={turnstileSiteKey}
         />
       </main>

@@ -1,5 +1,7 @@
 "use client";
 
+import { collectLeadSource } from "@/lib/lead-source-tracking";
+
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
@@ -108,6 +110,7 @@ export function QrVisitForm({
   }, [state]);
 
   const submitWithRequestKey = (formData: FormData) => {
+    collectLeadSource(formData);
     const fingerprint = JSON.stringify(
       Array.from(formData.entries()).filter(
         ([name]) =>

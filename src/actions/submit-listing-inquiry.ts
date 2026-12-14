@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getTurnstileSecretKey } from "@/config";
 import { captchaVerificationService } from "@/services";
 import { submitNativeLead } from "@/services/native-lead.service";
+import { readLeadSource } from "@/lib/lead-source-validation";
 
 import type { SubmitLeadState } from "@/types";
 
@@ -173,6 +174,7 @@ export async function submitListingInquiry(
       firstName: firstName.slice(0, 100),
       lastName: lastName.slice(0, 100),
       fullName: data.fullName,
+      sourceTracking: readLeadSource(formData),
       email: data.email,
       phone: data.phone,
       inquiryType: data.inquiryType,

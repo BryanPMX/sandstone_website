@@ -1,4 +1,10 @@
 import Link from "next/link";
+import {
+    getWebsiteLeadSources,
+    getWebsiteFormLabel,
+    getWebsitePageLabel,
+    websiteFormLabels,
+} from "@/lib/supabase/crm-lead-sources";
 import { requireOwnerSession } from "@/lib/supabase/owner-session";
 import {
     statuses,
@@ -27,6 +33,8 @@ export default async function LeadsPage({
         priority?: string;
         interest?: string;
         followup?: string;
+        formSource?: string;
+        pageSource?: string;
         page?: string;
         result?: string;
     }>;
@@ -56,9 +64,43 @@ export default async function LeadsPage({
 
     const now = new Date().toISOString();
 
-    let query = supabase
-        .from("crm_leads")
-        .select("*", { count: "exact" });
+    const formSource = Object.keys(websiteFormLabels)
+        .includes(filters.formSource ?? "")
+        ? filters.formSource! : "";
+
+    const requestedPage = (filters.pageSource ?? "").slice(0, 500);
+
+    const pageSource =
+        requestedPage === "__unknown__" ||
+        (requestedPage.startsWith("/") &&
+         !requestedPage.startsWith("//") &&
+         !/[?#\\]/.test(requestedPage))
+            ? requestedPage
+            : "";
+
+    const hasSourceFilters = Boolean(formSource || pageSource);
+
+    let query = hasSourceFilters
+        ? supabase
+            .from("crm_leads")
+            .select("*,website_source!inner(form_type,page_path)", {
+                count: "exact",
+            })
+        : supabase
+            .from("crm_leads")
+            .select("*", {
+                count: "exact",
+            });
+
+    if (formSource) {
+        query = query.eq("website_source.form_type", formSource);
+    }
+
+    if (pageSource === "__unknown__") {
+        query = query.is("website_source.page_path", null);
+    } else if (pageSource) {
+        query = query.eq("website_source.page_path", pageSource);
+    }
 
     if (q) {
         query = query.ilike("title", `%${q.replace(/[%_\\]/g, " ")}%`);
@@ -114,6 +156,37 @@ export default async function LeadsPage({
         throw new Error("Unable to load CRM leads.");
     }
 
+    const analyticsResult = await supabase.rpc(
+        "crm_website_source_analytics"
+    );
+
+    if (analyticsResult.error) {
+        throw new Error("Unable to load website source analytics.");
+    }
+
+    const analytics = (analyticsResult.data ?? []) as {
+        dimension: string;
+        source_value: string | null;
+        submission_count: number;
+    }[];
+
+    const formAnalytics = analytics
+        .filter(item => item.dimension === "form")
+        .sort((a, b) => b.submission_count - a.submission_count);
+
+    const pageAnalytics = analytics
+        .filter(item => item.dimension === "page")
+        .sort((a, b) => b.submission_count - a.submission_count);
+
+    const websiteTotal = formAnalytics.reduce(
+        (sum, item) => sum + Number(item.submission_count),
+        0
+    );
+
+    const sourceMap = await getWebsiteLeadSources(
+        (leads.data ?? []).map(lead => lead.id)
+    );
+
     const contactIds = [...new Set(
         (leads.data ?? []).map(lead => lead.contact_id)
     )];
@@ -147,6 +220,8 @@ export default async function LeadsPage({
             priority,
             interest,
             followup,
+            formSource,
+            pageSource,
             page: String(next),
         })}`;
     }
@@ -195,6 +270,100 @@ export default async function LeadsPage({
                 ))}
             </div>
 
+            <section className={panelClass}>
+                <h2 className="text-lg font-semibold text-[#253471]">
+                    Website lead performance
+                </h2>
+
+                <p className="mt-1 text-sm text-gray-500">
+                    All-time website lead attribution.
+                </p>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-lg bg-[#f8f6f3] p-4">
+                        <p className="text-sm text-gray-500">
+                            Website leads
+                        </p>
+                        <p className="mt-2 text-3xl font-semibold text-[#253471]">
+                            {websiteTotal}
+                        </p>
+                    </div>
+
+                    <div className="rounded-lg bg-[#f8f6f3] p-4">
+                        <p className="text-sm text-gray-500">
+                            Top performing form
+                        </p>
+                        <p className="mt-2 text-xl font-semibold text-[#253471]">
+                            {formAnalytics[0]?.source_value
+                                ? websiteFormLabels[formAnalytics[0].source_value]
+                                    ?? formAnalytics[0].source_value
+                                : "No submissions"}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                    <div className="space-y-3">
+                        <h3 className="font-semibold text-[#253471]">
+                            Leads by form
+                        </h3>
+
+                        {formAnalytics.map(item => (
+                            <div key={item.source_value} className="space-y-1">
+                                <div className="flex justify-between gap-3 text-sm">
+                                    <span>
+                                        {websiteFormLabels[item.source_value ?? ""]
+                                            ?? item.source_value
+                                            ?? "Not recorded"}
+                                    </span>
+                                    <span className="font-semibold">
+                                        {item.submission_count}
+                                    </span>
+                                </div>
+                                <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+                                    <div
+                                        className="h-full rounded-full bg-[#253471]"
+                                        style={{
+                                            width: `${websiteTotal
+                                                ? item.submission_count / websiteTotal * 100
+                                                : 0}%`,
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        ))}
+
+                        {!formAnalytics.length && (
+                            <p className="text-sm text-gray-500">
+                                No website submissions yet.
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="space-y-3">
+                        <h3 className="font-semibold text-[#253471]">
+                            Top originating pages
+                        </h3>
+
+                        {pageAnalytics.slice(0, 10).map(item => (
+                            <div
+                                key={item.source_value ?? "__unknown__"}
+                                className="flex justify-between gap-4 border-b pb-2 text-sm"
+                            >
+                                <span className="break-all">
+                                    {item.source_value === "/"
+                                        ? "Homepage"
+                                        : item.source_value ?? "Not recorded"}
+                                </span>
+                                <span className="font-semibold text-[#253471]">
+                                    {item.submission_count}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
             <form method="get" className={`${panelClass} space-y-4`}>
                 <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
                     <input
@@ -229,6 +398,43 @@ export default async function LeadsPage({
                     ))}
                 </div>
 
+                <div className="grid gap-3 md:grid-cols-2">
+                    <select
+                        name="formSource"
+                        defaultValue={formSource}
+                        aria-label="Form source"
+                        className={fieldClass}
+                    >
+                        <option value="">All website forms</option>
+
+                        {Object.entries(websiteFormLabels).map(([value, label]) => (
+                            <option key={value} value={value}>
+                                {label}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
+                        name="pageSource"
+                        defaultValue={pageSource}
+                        aria-label="Originating page"
+                        className={fieldClass}
+                    >
+                        <option value="">All originating pages</option>
+
+                        {pageAnalytics.map(item => (
+                            <option
+                                key={item.source_value ?? "__unknown__"}
+                                value={item.source_value ?? "__unknown__"}
+                            >
+                                {item.source_value === "/"
+                                    ? "Homepage"
+                                    : item.source_value ?? "Not recorded"}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
                 <div className="flex items-center gap-4">
                     <button className={buttonClass}>Apply filters</button>
 
@@ -243,7 +449,7 @@ export default async function LeadsPage({
                     <thead className="border-b bg-[#f8f6f3] text-[#253471]">
                         <tr>
                             {[
-                                "Lead", "Contact", "Status",
+                                "Lead", "Contact", "Form Source", "Page Source", "Status",
                                 "Priority", "Budget", "Follow-up", "",
                             ].map((label, index) => (
                                 <th key={index} className="whitespace-nowrap p-4 font-medium">
@@ -256,6 +462,7 @@ export default async function LeadsPage({
                     <tbody className="divide-y">
                         {(leads.data ?? []).map(lead => {
                             const contact = contactMap.get(lead.contact_id);
+                            const source = sourceMap.get(lead.id);
 
                             const name = contact
                                 ? `${contact.first_name} ${contact.last_name}`.trim()
@@ -292,6 +499,26 @@ export default async function LeadsPage({
                                         {contact?.status === "archived" && (
                                             <p className="text-xs text-amber-700">
                                                 Archived contact
+                                            </p>
+                                        )}
+                                    </td>
+
+                                    <td className="p-4">
+                                        {source
+                                            ? getWebsiteFormLabel(source)
+                                            : "Not recorded"}
+                                    </td>
+
+                                    <td className="p-4">
+                                        <p className="font-medium text-[#253471]">
+                                            {source
+                                                ? getWebsitePageLabel(source)
+                                                : "Not recorded"}
+                                        </p>
+
+                                        {source?.page_path && (
+                                            <p className="mt-1 break-all text-xs text-gray-500">
+                                                {source.page_path}
                                             </p>
                                         )}
                                     </td>

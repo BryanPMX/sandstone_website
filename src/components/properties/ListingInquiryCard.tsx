@@ -1,5 +1,7 @@
 "use client";
 
+import { collectLeadSource } from "@/lib/lead-source-tracking";
+
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitListingInquiry } from "@/actions/submit-listing-inquiry";
 import { Button } from "@/components/ui/button";
@@ -48,6 +50,7 @@ export function ListingInquiryCard({
   }, [state]);
 
   const submitWithRequestKey = (formData: FormData) => {
+    collectLeadSource(formData);
     const fingerprint = JSON.stringify(
       Array.from(formData.entries()).filter(
         ([name]) =>

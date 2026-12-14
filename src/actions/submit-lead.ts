@@ -4,6 +4,7 @@ import { LeadSchema } from "@/schemas";
 import { getTurnstileSecretKey } from "@/config";
 import { captchaVerificationService } from "@/services";
 import { submitNativeLead } from "@/services/native-lead.service";
+import { readLeadSource } from "@/lib/lead-source-validation";
 
 import type { LeadFormType, SubmitLeadState } from "@/types";
 
@@ -126,6 +127,7 @@ export async function submitLeadForForm(
     formType,
     {
       firstName: parsed.data.firstName.trim(),
+      sourceTracking: readLeadSource(formData),
       lastName: parsed.data.lastName.trim(),
       email: parsed.data.email.trim(),
       phone: parsed.data.phone.trim(),
