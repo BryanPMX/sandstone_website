@@ -1,14 +1,16 @@
 "use server";
 
 import { LeadSchema } from "@/schemas";
-import { getLeadWebhookUrl, getTurnstileSecretKey } from "@/config";
-import { captchaVerificationService, leadSubmissionService } from "@/services";
+import { getTurnstileSecretKey } from "@/config";
+import { captchaVerificationService } from "@/services";
+import { submitNativeLead } from "@/services/native-lead.service";
+
 import type { LeadFormType, SubmitLeadState } from "@/types";
-import { buildLeadWebhookPayload } from "@/lib";
+
 import { zodIssuesToFieldErrors } from "@/lib/zod";
 
 /**
- * Server Action: validate lead form, then submit to CRM (Rolu webhook).
+ * Server Action: validate lead form, then submit to the native CRM.
  * Single responsibility: orchestrate validation + submission; delegates to schema and service.
  */
 export async function submitLeadForForm(
@@ -111,30 +113,30 @@ export async function submitLeadForForm(
     };
   }
 
-  const webhookUrl = getLeadWebhookUrl(formType);
+  const requestKey = String(formData.get("requestKey") ?? "");
 
-  if (!webhookUrl) {
-    console.error(`ROLU webhook URL is not set for form type: ${formType}`);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) {
     return {
       success: false,
-      error:
-        "Lead submission is not configured. Please try again later.",
+      error: "Please refresh the page and try again.",
     };
   }
 
-
-  const leadPayload = buildLeadWebhookPayload(formType, {
-    firstName: parsed.data.firstName,
-    lastName: parsed.data.lastName,
-    email: parsed.data.email,
-    phone: parsed.data.phone,
-    address: parsed.data.address,
-    message: parsed.data.message,
-    mappingReference: parsed.data.mappingReference,
-    acceptTransactionalSms: parsed.data.acceptTransactionalSms,
-    acceptMarketingSms: parsed.data.acceptMarketingSms,
-  });
-  const result = await leadSubmissionService.submit(leadPayload, webhookUrl);
+  const result = await submitNativeLead(
+    formType,
+    {
+      firstName: parsed.data.firstName.trim(),
+      lastName: parsed.data.lastName.trim(),
+      email: parsed.data.email.trim(),
+      phone: parsed.data.phone.trim(),
+      address: parsed.data.address.trim(),
+      message: parsed.data.message.trim(),
+      mappingReference: parsed.data.mappingReference?.trim() ?? "",
+      acceptTransactionalSms: parsed.data.acceptTransactionalSms,
+      acceptMarketingSms: parsed.data.acceptMarketingSms,
+    },
+    requestKey
+  );
 
   if (!result.ok) {
     return {

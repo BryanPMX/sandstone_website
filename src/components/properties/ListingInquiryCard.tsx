@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitListingInquiry } from "@/actions/submit-listing-inquiry";
 import { Button } from "@/components/ui/button";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
@@ -35,6 +35,41 @@ export function ListingInquiryCard({
     submitListingInquiry,
     initialState,
   );
+
+  const submissionRef = useRef<{
+    key: string;
+    fingerprint: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (state?.success) {
+      submissionRef.current = null;
+    }
+  }, [state]);
+
+  const submitWithRequestKey = (formData: FormData) => {
+    const fingerprint = JSON.stringify(
+      Array.from(formData.entries()).filter(
+        ([name]) =>
+          !name.startsWith("$ACTION_") &&
+          name !== "cf-turnstile-response" &&
+          name !== "requestKey"
+      )
+    );
+
+    if (
+      !submissionRef.current ||
+      submissionRef.current.fingerprint !== fingerprint
+    ) {
+      submissionRef.current = {
+        key: crypto.randomUUID(),
+        fingerprint,
+      };
+    }
+
+    formData.set("requestKey", submissionRef.current.key);
+    formAction(formData);
+  };
 
   const [captchaVersion, setCaptchaVersion] = useState(0);
   const [previousResult, setPreviousResult] = useState(state);
@@ -81,7 +116,7 @@ export function ListingInquiryCard({
         Have questions or want to schedule a showing? Our team is here to help.
       </p>
 
-      <form action={formAction} className="mt-5 space-y-4">
+      <form action={submitWithRequestKey} className="mt-5 space-y-4">
         {/* Property information */}
         <input type="hidden" name="listingTitle" value={listingTitle} />
         <input type="hidden" name="listingRouteId" value={listingRouteId} />

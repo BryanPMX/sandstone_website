@@ -87,7 +87,7 @@ export function LeadCaptureSection({
   // Reset Turnstile when a failed submission result changes.
   if (previousResult.state !== state || previousResult.formType !== formType) {
     setPreviousResult({ state, formType });
-    if (state && !state.success) {
+    if (state) {
       setCaptchaVersion((version) => version + 1);
     }
   }
@@ -95,6 +95,41 @@ export function LeadCaptureSection({
     const w = window as typeof window & { gtag?: (...args: unknown[]) => void };
     w.gtag?.("event", event, { form_type: formType, ...extra });
   };
+  const submissionRef = useRef<{
+    key: string;
+    fingerprint: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (state?.success) {
+      submissionRef.current = null;
+    }
+  }, [state]);
+
+  const submitWithRequestKey = (formData: FormData) => {
+    const fingerprint = JSON.stringify(
+      Array.from(formData.entries()).filter(
+        ([name]) =>
+          !name.startsWith("$ACTION_") &&
+          name !== "cf-turnstile-response" &&
+          name !== "requestKey"
+      )
+    );
+
+    if (
+      !submissionRef.current ||
+      submissionRef.current.fingerprint !== fingerprint
+    ) {
+      submissionRef.current = {
+        key: crypto.randomUUID(),
+        fingerprint,
+      };
+    }
+
+    formData.set("requestKey", submissionRef.current.key);
+    formAction(formData);
+  };
+
   const hasCaptchaError =
     state?.success === false && Boolean(state.fieldErrors?.captcha);
   const id = (field: string) => `${formType}-${field}`;
@@ -124,7 +159,7 @@ export function LeadCaptureSection({
   const formCard = (
     <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-[0_20px_40px_-26px_rgba(37,52,113,0.45)] ring-1 ring-white/70 backdrop-blur-sm sm:p-5 md:p-6">
       <form
-        action={formAction}
+        action={submitWithRequestKey}
         className={`[&_input:not([type=checkbox])]:min-h-12 [&_input:not([type=checkbox])]:text-base [&_input]:placeholder:text-slate-600 [&_textarea]:text-base [&_textarea]:placeholder:text-slate-600 ${isHero ? "space-y-3.5" : "space-y-4"}`}
         onFocus={() => {
           if (!startedRef.current) {

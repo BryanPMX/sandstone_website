@@ -1,8 +1,10 @@
 "use server";
 
 import { z } from "zod";
-import { getListingInquiryWebhookUrl, getTurnstileSecretKey } from "@/config";
-import { captchaVerificationService, leadSubmissionService } from "@/services";
+import { getTurnstileSecretKey } from "@/config";
+import { captchaVerificationService } from "@/services";
+import { submitNativeLead } from "@/services/native-lead.service";
+
 import type { SubmitLeadState } from "@/types";
 
 const ListingInquirySchema = z.object({
@@ -125,15 +127,6 @@ export async function submitListingInquiry(
     };
   }
 
-  const webhookUrl = getListingInquiryWebhookUrl();
-
-  if (!webhookUrl) {
-    return {
-      success: false,
-      error: "Lead submission is not configured. Please try again later.",
-    };
-  }
-
   const data = parsed.data;
 
   const { firstName, lastName } = splitFullName(data.fullName);
@@ -165,21 +158,36 @@ export async function submitListingInquiry(
     ...detailParts,
   ].join("\n");
 
-  const result = await leadSubmissionService.submit(
+  const requestKey = String(formData.get("requestKey") ?? "");
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) {
+    return {
+      success: false,
+      error: "Please refresh the page and try again.",
+    };
+  }
+
+  const result = await submitNativeLead(
+    "listing_inquiry",
     {
-      formType: "contact",
-      firstName,
-      lastName,
+      firstName: firstName.slice(0, 100),
+      lastName: lastName.slice(0, 100),
+      fullName: data.fullName,
       email: data.email,
       phone: data.phone,
-
+      inquiryType: data.inquiryType,
       acceptTransactionalSms: false,
       acceptMarketingSms: false,
-
       message,
       listingTitle: data.listingTitle,
+      listingRouteId: data.listingRouteId,
+      listingNumber: data.listingNumber,
+      listingSparkId: data.listingSparkId,
+      listingPath: data.listingPath,
+      listingPrice: data.listingPrice,
+      listingAgentName: data.listingAgentName,
     },
-    webhookUrl,
+    requestKey
   );
 
   if (!result.ok) {

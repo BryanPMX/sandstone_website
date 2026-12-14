@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { Button } from "@/components/ui/button";
@@ -96,6 +96,51 @@ export function QrVisitForm({
     submitGiveawayLead,
     initialState
   );
+  const submissionRef = useRef<{
+    key: string;
+    fingerprint: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (state?.success) {
+      submissionRef.current = null;
+    }
+  }, [state]);
+
+  const submitWithRequestKey = (formData: FormData) => {
+    const fingerprint = JSON.stringify(
+      Array.from(formData.entries()).filter(
+        ([name]) =>
+          !name.startsWith("$ACTION_") &&
+          name !== "cf-turnstile-response" &&
+          name !== "requestKey"
+      )
+    );
+
+    if (
+      !submissionRef.current ||
+      submissionRef.current.fingerprint !== fingerprint
+    ) {
+      submissionRef.current = {
+        key: crypto.randomUUID(),
+        fingerprint,
+      };
+    }
+
+    formData.set("requestKey", submissionRef.current.key);
+    formAction(formData);
+  };
+
+  const [captchaVersion, setCaptchaVersion] = useState(0);
+  const [previousResult, setPreviousResult] = useState(state);
+
+  if (previousResult !== state) {
+    setPreviousResult(state);
+    if (state) {
+      setCaptchaVersion((version) => version + 1);
+    }
+  }
+
   const hasCaptchaError =
     state?.success === false && Boolean(state.fieldErrors?.captcha);
 
@@ -110,7 +155,7 @@ export function QrVisitForm({
         }}
       />
 
-      <form action={formAction} className="space-y-5">
+      <form action={submitWithRequestKey} className="space-y-5">
         {state?.success === true && (
           <p className="rounded-lg bg-green-100 px-4 py-3 text-sm font-medium text-green-800">
             {state.message}
@@ -250,7 +295,7 @@ export function QrVisitForm({
               Security Check
             </p>
             {turnstileSiteKey ? (
-              <TurnstileWidget siteKey={turnstileSiteKey} />
+              <TurnstileWidget key={captchaVersion} siteKey={turnstileSiteKey} />
             ) : (
               <p className="text-xs text-red-600">
                 Captcha is not configured. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
