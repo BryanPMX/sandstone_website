@@ -17,11 +17,16 @@ import { agentLogout } from "./actions";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Agent Portal | Sandstone Real Estate Group",
+  title: "Agent Workspace | Sandstone Real Estate Group",
   robots: { index: false, follow: false },
 };
 
 const navigation = [
+  {
+    label: "Business Portal",
+    href: "/owner-portal",
+    icon: LayoutDashboard,
+  },
   {
     label: "My Workspace",
     href: "/agent-portal/workspace",
@@ -110,7 +115,7 @@ export default async function AgentPortalLayout({
               Sandstone workspace
             </p>
             <h1 className="mt-1 text-xl font-semibold text-[#253471]">
-              Agent Portal
+              Personal Agent Workspace
             </h1>
           </div>
 

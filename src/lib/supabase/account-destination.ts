@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { hasAccountAccess } from "@/lib/supabase/account-access";
+import { hasBusinessAdminAccess } from "@/lib/supabase/business-admin-access";
 
 export async function getAccountDestination() {
   const supabase = await createClient();
@@ -73,9 +74,13 @@ export async function getAccountDestination() {
       return "/agent-access";
     }
 
-    return account.data.must_change_password
-      ? "/agent-password"
-      : "/agent-portal";
+    if (account.data.must_change_password) {
+      return "/agent-password";
+    }
+
+    return (await hasBusinessAdminAccess(supabase))
+      ? "/owner-portal"
+      : "/agent-access";
   }
 
   return "/agent-access";

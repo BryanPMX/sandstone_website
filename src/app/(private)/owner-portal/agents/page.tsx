@@ -167,7 +167,7 @@ export default async function AgentManagementPage({
     <div className="space-y-6">
       <section className="rounded-2xl bg-[#253471] p-7 text-white">
         <p className="text-xs uppercase tracking-widest text-[#d0ae8c]">
-          Exclusive Owner Access
+          Authorized Staff Access
         </p>
         <h2 className="mt-2 text-3xl font-bold">
           Agent Account Management

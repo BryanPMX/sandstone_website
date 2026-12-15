@@ -2,18 +2,13 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 import { requireOwnerSession } from "@/lib/supabase/owner-session";
+import { hasBusinessAdminAccess } from "@/lib/supabase/business-admin-access";
 
 export async function requireOwnerAdmin() {
   const { user, supabase } = await requireOwnerSession();
 
-  const { data: owner, error } = await supabase
-    .from("owner_administrators")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (error || owner?.user_id !== user.id) {
-    throw new Error("Owner authorization required.");
+  if (!(await hasBusinessAdminAccess(supabase))) {
+    throw new Error("Business administrator authorization required.");
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

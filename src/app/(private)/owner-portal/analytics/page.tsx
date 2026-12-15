@@ -54,7 +54,7 @@ export default async function OwnerAnalyticsPage({
     <div className="space-y-7">
       <header>
         <p className="text-xs font-semibold uppercase tracking-widest text-[#8b7355]">
-          Owner Portal
+          Business Portal
         </p>
 
         <h1 className="mt-2 text-3xl font-semibold text-[#253471]">

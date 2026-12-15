@@ -2,6 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getAccountDestination } from "@/lib/supabase/account-destination";
 
 export async function requireAgentPasswordSession() {
   const supabase = await createClient();
@@ -47,7 +48,7 @@ export async function requireAgentPasswordSession() {
   }
 
   if (!account.data.must_change_password) {
-    redirect("/agent-portal");
+    redirect(await getAccountDestination());
   }
 
   return {

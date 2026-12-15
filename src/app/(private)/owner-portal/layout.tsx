@@ -20,7 +20,7 @@ import { logoutAction } from "@/actions/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Owner Portal | Sandstone",
+  title: "Business Portal | Sandstone",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
@@ -93,7 +93,19 @@ export default async function OwnerLayout({
 }: {
   children: ReactNode;
 }) {
-  const { user } = await requireOwnerSession();
+  const { user, supabase } = await requireOwnerSession();
+
+  const { data: role, error: roleError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError || !role) {
+    throw new Error("Unable to verify staff identity.");
+  }
+
+  const isAgent = role.role === "agent";
 
   return (
     <div className="sandstone-workspace min-h-screen bg-[#f8f6f3] lg:flex">
@@ -109,16 +121,16 @@ export default async function OwnerLayout({
         </p>
 
         <h1 className="mt-2 text-xl font-bold">
-          Owner Portal
+          Business Portal
         </h1>
 
         <div className="mt-5 flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 p-3 text-xs">
           <ShieldCheck className="h-5 w-5 text-[#d0ae8c]" />
-          Exclusive Owner Access
+          Authorized Staff Access
         </div>
 
         <nav
-          aria-label="Owner administration"
+          aria-label="Business administration"
           className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1"
         >
           {navigation.map(({ label, href, icon: Icon }) => (
@@ -132,6 +144,18 @@ export default async function OwnerLayout({
             </WorkspaceNavLink>
           ))}
         </nav>
+
+        {isAgent && (
+          <div className="mt-6 border-t border-white/15 pt-4">
+            <WorkspaceNavLink
+              href="/agent-portal/workspace"
+              className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm transition hover:bg-white/10"
+            >
+              <LayoutDashboard className="h-5 w-5 shrink-0" />
+              My Agent Workspace
+            </WorkspaceNavLink>
+          </div>
+        )}
 
         <form action={logoutAction} className="mt-8">
           <button className="w-full rounded-lg border border-white/20 px-4 py-3 text-sm">
@@ -147,13 +171,13 @@ export default async function OwnerLayout({
               Sandstone Real Estate Group
             </p>
             <p className="font-semibold text-[#253471]">
-              Owner Administration
+              Business Administration
             </p>
           </div>
 
           <div className="min-w-0 break-all text-right">
             <p className="text-xs font-semibold text-[#8b7355]">
-              OWNER ADMINISTRATOR
+              BUSINESS ADMINISTRATOR
             </p>
             <p className="text-sm text-gray-600">
               {user.email}

@@ -78,7 +78,7 @@ export default async function OwnerSettingsPage() {
                 </p>
 
                 <p className="mt-4 text-sm text-gray-600">
-                    Exclusive owner authorization is enforced through
+                    Shared administrative authorization is enforced through
                     server-side session and database authorization checks.
                 </p>
             </section>

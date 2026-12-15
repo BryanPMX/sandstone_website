@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireOwnerAdmin } from "@/lib/supabase/owner-admin";
 import { createClient } from "@/lib/supabase/server";
+import { hasBusinessAdminAccess } from "@/lib/supabase/business-admin-access";
 import {
     DOCUMENT_BUCKET,
     MAX_DOCUMENT_SIZE,
@@ -31,47 +32,24 @@ function failure(message: string, status: number) {
 }
 
 async function ownerStillAuthorized(ownerId: string) {
-    const supabase = await createClient();
+  const supabase = await createClient();
 
-    const {
-        data: { user },
-        error,
-    } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
-    if (
-        error ||
-        !user ||
-        user.id !== ownerId ||
-        user.is_anonymous ||
-        !user.email_confirmed_at
-    ) {
-        return false;
-    }
+  if (
+    error ||
+    !user ||
+    user.id !== ownerId ||
+    user.is_anonymous ||
+    !user.email_confirmed_at
+  ) {
+    return false;
+  }
 
-    const [access, role, owner] = await Promise.all([
-        supabase.rpc("account_access_authorized"),
-
-        supabase
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", ownerId)
-            .maybeSingle(),
-
-        supabase
-            .from("owner_administrators")
-            .select("user_id")
-            .eq("user_id", ownerId)
-            .maybeSingle(),
-    ]);
-
-    return (
-        !access.error &&
-        access.data === true &&
-        !role.error &&
-        role.data?.role === "admin" &&
-        !owner.error &&
-        owner.data?.user_id === ownerId
-    );
+  return hasBusinessAdminAccess(supabase);
 }
 
 export async function GET(
