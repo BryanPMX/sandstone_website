@@ -1,3 +1,5 @@
+import ClientCallWarning from "@/components/portal/ClientCallWarning";
+import { getClientCallStatuses } from "@/lib/supabase/client-call-status";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -213,6 +215,9 @@ export default async function AgentClientProfile({
   const { supabase, client, assignment, user } =
     await requireAssignedClient(id);
 
+  const callStatuses = await getClientCallStatuses([id]);
+  const callStatus = callStatuses.get(id) ?? "unavailable";
+
   const filters = await searchParams;
   const pageSize = 10;
 
@@ -345,6 +350,8 @@ export default async function AgentClientProfile({
         </p>
       </section>
 
+      <ClientCallWarning status={callStatus} />
+
       <nav
         aria-label="Client workspace sections"
         className="flex flex-wrap gap-2 text-sm font-semibold text-[#253471]"
@@ -379,6 +386,7 @@ export default async function AgentClientProfile({
             ["Documents", "/agent-portal/documents"],
             ["Journeys", "/agent-portal/journeys"],
             ["Tasks", "/agent-portal/tasks"],
+            ["Do Not Call List", "/owner-portal/do-not-call"],
             ["CRM contacts", "/agent-portal/crm/contacts"],
           ].map(([label, href]) => (
             <Link

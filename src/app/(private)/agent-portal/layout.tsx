@@ -2,7 +2,7 @@ import WorkspaceNavLink from "@/components/portal/WorkspaceNavLink";
 import "@/components/portal/portal-workspace.css";
 import { BarChart3 as AnalyticsNavIcon } from "lucide-react";
 import { Workflow as AutomationNavIcon } from "lucide-react";
-import { MessagesSquare as CommunicationNavIcon } from "lucide-react";
+import { MessagesSquare as CommunicationNavIcon, PhoneOff } from "lucide-react";
 import UnreadCounts from "./UnreadCounts";
 import { Bell as AgentBell, ListTodo as AgentTasksIcon, CalendarDays as AgentCalendarIcon, Settings as AgentSettingsIcon } from "lucide-react";
 import { MessageSquare as AgentMessageIcon } from "lucide-react";
@@ -47,6 +47,7 @@ const navigation = [
     href: "/agent-portal/communications",
     icon: CommunicationNavIcon,
   },
+  { label: "Do Not Call List", href: "/owner-portal/do-not-call", icon: PhoneOff },
   { label: "CRM", href: "/agent-portal/crm", icon: Users },
   { label: "Dashboard", href: "/agent-portal", icon: LayoutDashboard },
   { label: "Clients", href: "/agent-portal/clients", icon: Users },

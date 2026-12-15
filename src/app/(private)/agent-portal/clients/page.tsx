@@ -1,3 +1,5 @@
+import ClientCallWarning from "@/components/portal/ClientCallWarning";
+import { getClientCallStatuses } from "@/lib/supabase/client-call-status";
 import Link from "next/link";
 import { ArrowRight, Search, Users } from "lucide-react";
 import { requireAgentSession } from "@/lib/supabase/agent-session";
@@ -190,6 +192,10 @@ export default async function AgentClientsPage({
   const offset = (page - 1) * PAGE_SIZE;
   const visible = filtered.slice(offset, offset + PAGE_SIZE);
 
+  const callStatuses = await getClientCallStatuses(
+    visible.map(client => client.id)
+  );
+
   function pageHref(nextPage: number) {
     const search = new URLSearchParams();
 
@@ -352,6 +358,11 @@ export default async function AgentClientsPage({
                     </p>
                   </div>
                 </div>
+
+                <ClientCallWarning
+                  compact
+                  status={callStatuses.get(client.id) ?? "unavailable"}
+                />
 
                 <div className="mt-4 space-y-1 border-t pt-4 text-xs text-gray-500">
                   <p>Assigned {new Date(client.assignedAt).toLocaleDateString("en-US", {
