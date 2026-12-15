@@ -74,8 +74,15 @@ export const agents: Agent[] = [
       "Seller representation",
     ]   
   },
+  {
+    slug: "julieta-escobar",
+    name: "Julieta Escobar",
+    role: "Texas REALTOR\u00AE & New Mexico REALTOR\u00AE",
+    image: "/agents/julieta-headshot.png",
+    bio: "Julieta Escobar is a Texas and New Mexico REALTOR\u00AE serving El Paso, Pecos, Midland, and Odessa in Texas, as well as Do\u00F1a Ana County and Otero County in New Mexico.",
+    phone: "(915) 443-0556",
+  },
 ];
-  
 export function getAgentBySlug(slug: string): Agent | undefined {
   return agents.find((agent) => agent.slug === slug);
 }
