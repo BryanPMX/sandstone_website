@@ -1,6 +1,11 @@
 import "server-only";
 
 import {
+  canSendNotificationEmail,
+  getNotificationConfig,
+} from "../notification-config";
+
+import {
   canSendEmail,
   getCommunicationConfig,
 } from "../config";
@@ -12,15 +17,28 @@ import type {
 } from "../types";
 
 export class ResendProvider implements DeliveryProvider {
+  constructor(
+    private readonly mode:
+      | "communication"
+      | "notification" = "communication"
+  ) {}
   readonly name = "resend" as const;
   readonly channel = "email" as const;
 
   async send(
     request: DeliveryRequest
   ): Promise<DeliveryResult> {
-    const config = getCommunicationConfig();
+    const config =
+      this.mode === "notification"
+        ? getNotificationConfig()
+        : getCommunicationConfig();
 
-    if (!canSendEmail()) {
+    const enabled =
+      this.mode === "notification"
+        ? canSendNotificationEmail()
+        : canSendEmail();
+
+    if (!enabled) {
       return {
         status: "blocked",
         errorCode: "email_delivery_disabled",
