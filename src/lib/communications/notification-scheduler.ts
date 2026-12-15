@@ -120,6 +120,25 @@ export async function runScheduledNotifications(
     // Existing worker retains all recipient authorization,
     // rate limits, suppression and provider safety checks.
 
+    // Remove reminders whose source is no longer valid.
+    const staleReminders = await db.rpc(
+      "portal_notification_cancel_stale_reminders"
+    );
+
+    if (staleReminders.error) {
+      throw new Error("Notification reminder cleanup failed");
+    }
+
+    // Generate reminders inside the existing worker lease.
+    const reminders = await db.rpc(
+      "portal_notification_generate_reminders",
+      { p_limit: 50 }
+    );
+
+    if (reminders.error) {
+      throw new Error("Notification reminder generation failed");
+    }
+
     summary = await runNotificationEmailWorker(2);
 
     if (summary.disabled) {
