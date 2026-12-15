@@ -33,6 +33,15 @@ export async function runNotificationEmailWorker(
   }
 
   const db = createCommunicationDatabase();
+
+  const reconciliation = await db.rpc(
+    "portal_notification_reconcile_pending_email",
+    { p_limit: 100 }
+  );
+
+  if (reconciliation.error) {
+    throw new Error("Notification reconciliation failed");
+  }
   const provider = new ResendProvider("notification");
 
   const batchSize = Math.max(
