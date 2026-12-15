@@ -176,3 +176,69 @@ export async function manageLead(formData: FormData) {
         }`
     );
 }
+
+export async function setLeadDeleted(formData: FormData) {
+    const { supabase } = await requireOwnerSession();
+
+    const read = (key: string) =>
+        String(formData.get(key) ?? "").trim();
+
+    const id = read("lead_id");
+    const version = read("version");
+    const operation = read("operation");
+    const reason = read("reason");
+
+    const deleted = operation === "delete";
+
+    const destination = deleted && uuidPattern.test(id)
+        ? `${base}/${id}`
+        : `${base}/deleted`;
+
+    if (
+        !["delete", "restore"].includes(operation) ||
+        !uuidPattern.test(id) ||
+        !Number.isFinite(Date.parse(version)) ||
+        reason.length > 1000 ||
+        read("confirm") !== "yes"
+    ) {
+        redirect(`${destination}?result=invalid`);
+    }
+
+    const { data: leadId, error } = await supabase.rpc(
+        "crm_set_lead_deleted",
+        {
+            p_lead_id: id,
+            p_expected_updated_at: version,
+            p_deleted: deleted,
+            p_reason: deleted ? reason || null : null,
+        }
+    );
+
+    if (error) {
+        console.error("CRM lead deletion operation failed", error.code);
+
+        const result =
+            error.code === "40001"
+                ? "conflict"
+                : error.code === "42501"
+                    ? "denied"
+                    : error.code === "55000"
+                        ? "automation_blocked"
+                        : "error";
+
+        redirect(`${destination}?result=${result}`);
+    }
+
+    if (leadId !== id) {
+        redirect(`${destination}?result=error`);
+    }
+
+    revalidatePath("/owner-portal", "layout");
+    revalidatePath("/agent-portal", "layout");
+
+    redirect(
+        deleted
+            ? `${base}?result=deleted`
+            : `${base}/deleted?result=restored`
+    );
+}

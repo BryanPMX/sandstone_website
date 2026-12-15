@@ -49,7 +49,7 @@ export default async function AgentLeadDetailPage({
 
     const response = await supabase
         .from("crm_leads")
-        .select("*")
+        .select("*").is("deleted_at", null)
         .eq("id", id)
         .maybeSingle();
 
@@ -115,7 +115,7 @@ export default async function AgentLeadDetailPage({
                 </Link>
 
                 <p className="mt-3 text-sm capitalize text-white/75">
-                    {lead.status} · {lead.priority} priority
+                    {lead.status} Â· {lead.priority} priority
                 </p>
             </header>
 

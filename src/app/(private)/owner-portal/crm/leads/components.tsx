@@ -69,6 +69,10 @@ export function ResultMessage({
 }) {
     const messages: Record<string, string> = {
         saved: "Lead changes saved successfully.",
+        deleted: "Lead deleted successfully. You can restore it from Deleted Leads.",
+        restored: "Lead restored successfully.",
+        denied: "You are not authorized to perform this operation.",
+        automation_blocked: "This lead has outstanding automation or communications. Resolve them before deleting the lead.",
         converted: "Lead converted into a sales opportunity.",
         conflict: "This lead changed. Review the latest information and try again.",
         duplicate: "This lead may already have an associated opportunity.",
@@ -78,7 +82,7 @@ export function ResultMessage({
 
     if (!result || !messages[result]) return null;
 
-    const success = ["saved", "converted"].includes(result);
+    const success = ["saved", "converted", "deleted", "restored"].includes(result);
 
     return (
         <div

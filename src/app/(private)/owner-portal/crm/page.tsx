@@ -14,12 +14,16 @@ export default async function OwnerCrmPage() {
     ] as const;
 
     const counts = await Promise.all(
-        tables.map(([, table]) =>
-            supabase.from(table).select("id", {
+        tables.map(([, table]) => {
+            const query = supabase.from(table).select("id", {
                 count: "exact",
                 head: true,
-            })
-        )
+            });
+
+            return table === "crm_leads"
+                ? query.is("deleted_at", null)
+                : query;
+        })
     );
 
     if (counts.some(result => result.error)) {

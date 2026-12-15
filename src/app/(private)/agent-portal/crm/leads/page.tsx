@@ -55,7 +55,7 @@ export default async function AgentLeadsPage({
 
     let query = supabase
         .from("crm_leads")
-        .select("*", { count: "exact" });
+        .select("*", { count: "exact" }).is("deleted_at", null);
 
     if (q) query = query.ilike("title", `%${q}%`);
     if (status) query = query.eq("status", status);

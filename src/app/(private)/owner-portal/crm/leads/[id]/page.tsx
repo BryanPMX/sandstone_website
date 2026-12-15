@@ -1,3 +1,4 @@
+import DeleteLeadButton from "../delete-lead-button";
 import Link from "next/link";
 import {
     getWebsiteLeadSources,
@@ -47,7 +48,7 @@ export default async function LeadProfilePage({
 
     const record = await supabase
         .from("crm_leads")
-        .select("*")
+        .select("*").is("deleted_at", null)
         .eq("id", id)
         .maybeSingle();
 
@@ -161,6 +162,14 @@ export default async function LeadProfilePage({
             </header>
 
             <ResultMessage result={result} />
+
+            <div className="flex justify-end">
+                <DeleteLeadButton
+                    id={lead.id}
+                    version={lead.updated_at}
+                    title={lead.title}
+                />
+            </div>
 
             {archived && (
                 <div className="rounded-lg border bg-amber-50 p-4 text-sm text-amber-800">

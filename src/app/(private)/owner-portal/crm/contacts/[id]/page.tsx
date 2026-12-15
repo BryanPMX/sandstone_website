@@ -89,7 +89,7 @@ export default async function ContactProfilePage({
             .select("client_user_id")
             .not("client_user_id", "is", null),
         supabase.from("crm_leads")
-            .select("id", { count: "exact", head: true })
+            .select("id", { count: "exact", head: true }).is("deleted_at", null)
             .eq("contact_id", id),
         supabase.from("crm_opportunities")
             .select("id", { count: "exact", head: true })

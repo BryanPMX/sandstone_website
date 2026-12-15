@@ -75,7 +75,7 @@ export default async function OwnerFollowUpsPage({
         .select(
             "id, title, status, priority, contact_id, next_follow_up_at, crm_contacts!inner(id)",
             { count: "exact" }
-        )
+        ).is("deleted_at", null)
         .in("status", ["new", "contacted", "qualified"])
         .not("next_follow_up_at", "is", null)
         .eq("crm_contacts.status", "active");

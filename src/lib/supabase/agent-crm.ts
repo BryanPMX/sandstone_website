@@ -35,7 +35,7 @@ export async function getAgentCrmDashboard() {
 
         supabase
             .from("crm_leads")
-            .select("id", { count: "exact", head: true })
+            .select("id", { count: "exact", head: true }).is("deleted_at", null)
             .in("status", activeLeadStatuses),
 
         supabase
@@ -45,13 +45,13 @@ export async function getAgentCrmDashboard() {
 
         supabase
             .from("crm_leads")
-            .select("id", { count: "exact", head: true })
+            .select("id", { count: "exact", head: true }).is("deleted_at", null)
             .in("status", activeLeadStatuses)
             .lt("next_follow_up_at", now.toISOString()),
 
         supabase
             .from("crm_leads")
-            .select("id", { count: "exact", head: true })
+            .select("id", { count: "exact", head: true }).is("deleted_at", null)
             .in("status", activeLeadStatuses)
             .gte("next_follow_up_at", now.toISOString())
             .lte("next_follow_up_at", nextWeek.toISOString()),
@@ -65,7 +65,7 @@ export async function getAgentCrmDashboard() {
             .from("crm_leads")
             .select(
                 "id, contact_id, title, priority, status, next_follow_up_at"
-            )
+            ).is("deleted_at", null)
             .in("status", activeLeadStatuses)
             .not("next_follow_up_at", "is", null)
             .lte("next_follow_up_at", nextWeek.toISOString())

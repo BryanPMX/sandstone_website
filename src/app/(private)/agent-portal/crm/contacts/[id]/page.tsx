@@ -95,7 +95,7 @@ export default async function AgentContactDetailPage({
             .select(
                 "id, title, status, priority, next_follow_up_at",
                 { count: "exact" }
-            )
+            ).is("deleted_at", null)
             .eq("contact_id", id)
             .order("updated_at", { ascending: false })
             .limit(50),
@@ -183,7 +183,7 @@ export default async function AgentContactDetailPage({
 
                 <p className="mt-2 text-sm capitalize text-white/75">
                     {contact.contact_type.replaceAll("_", " ")}
-                    {" · "}
+                    {" Â· "}
                     {contact.status}
                 </p>
 
@@ -308,7 +308,7 @@ export default async function AgentContactDetailPage({
                                     </Link>
 
                                     <p className="mt-1 text-xs capitalize text-gray-500">
-                                        {lead.status} · {lead.priority} priority
+                                        {lead.status} Â· {lead.priority} priority
                                     </p>
 
                                     <p className="mt-2 text-sm text-gray-600">

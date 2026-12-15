@@ -43,7 +43,7 @@ export default async function NewAgentOpportunityPage({
             .from("crm_leads")
             .select(
                 "id, contact_id, title, estimated_budget, updated_at, status"
-            )
+            ).is("deleted_at", null)
             .eq("id", params.lead)
             .maybeSingle();
 

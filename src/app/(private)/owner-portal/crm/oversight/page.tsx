@@ -92,7 +92,7 @@ export default async function OwnerCrmOversightPage() {
             .select(
                 "id, crm_contacts!inner(id)",
                 { count: "exact", head: true }
-            )
+            ).is("deleted_at", null)
             .in("status", ["new", "contacted", "qualified"])
             .eq("crm_contacts.status", "active");
 

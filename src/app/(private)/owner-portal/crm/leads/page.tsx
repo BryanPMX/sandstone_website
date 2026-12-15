@@ -1,3 +1,4 @@
+import DeleteLeadButton from "./delete-lead-button";
 import Link from "next/link";
 import {
     getWebsiteLeadSources,
@@ -85,12 +86,12 @@ export default async function LeadsPage({
             .from("crm_leads")
             .select("*,website_source!inner(form_type,page_path)", {
                 count: "exact",
-            })
+            }).is("deleted_at", null)
         : supabase
             .from("crm_leads")
             .select("*", {
                 count: "exact",
-            });
+            }).is("deleted_at", null);
 
     if (formSource) {
         query = query.eq("website_source.form_type", formSource);
@@ -138,16 +139,16 @@ export default async function LeadsPage({
                     page * pageSize - 1
                 ),
             supabase.from("crm_leads")
-                .select("id", { count: "exact", head: true }),
+                .select("id", { count: "exact", head: true }).is("deleted_at", null),
             supabase.from("crm_leads")
-                .select("id", { count: "exact", head: true })
+                .select("id", { count: "exact", head: true }).is("deleted_at", null)
                 .eq("status", "qualified"),
             supabase.from("crm_leads")
-                .select("id", { count: "exact", head: true })
+                .select("id", { count: "exact", head: true }).is("deleted_at", null)
                 .in("status", activeStatuses)
                 .lt("next_follow_up_at", now),
             supabase.from("crm_leads")
-                .select("id", { count: "exact", head: true })
+                .select("id", { count: "exact", head: true }).is("deleted_at", null)
                 .eq("status", "converted"),
         ]);
 
@@ -247,9 +248,18 @@ export default async function LeadsPage({
                     </p>
                 </div>
 
-                <Link href={`${base}/new`} className={buttonClass}>
+                <div className="flex flex-wrap items-center gap-3">
+                    <Link
+                        href={`${base}/deleted`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                        Deleted Leads
+                    </Link>
+
+                    <Link href={`${base}/new`} className={buttonClass}>
                     + Create lead
                 </Link>
+                </div>
             </header>
 
             <ResultMessage result={filters.result} />
@@ -550,12 +560,21 @@ export default async function LeadsPage({
                                     </td>
 
                                     <td className="p-4">
-                                        <Link
+                                        <div className="flex items-center gap-4 whitespace-nowrap">
+                                            <Link
                                             href={`${base}/${lead.id}`}
                                             className="font-medium text-[#253471] hover:underline"
                                         >
                                             View
                                         </Link>
+
+                                            <DeleteLeadButton
+                                                id={lead.id}
+                                                version={lead.updated_at}
+                                                title={lead.title}
+                                                compact
+                                            />
+                                        </div>
                                     </td>
                                 </tr>
                             );

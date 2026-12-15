@@ -112,7 +112,7 @@ export default async function FollowUpPage({
             .from("crm_leads")
             .select(
                 "id, contact_id, title, status, priority, next_follow_up_at, last_contacted_at"
-            )
+            ).is("deleted_at", null)
             .in("status", ["new", "contacted", "qualified"])
             .not("next_follow_up_at", "is", null)
             .order("next_follow_up_at")
