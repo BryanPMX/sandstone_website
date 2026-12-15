@@ -1,5 +1,7 @@
 import { readBoundedBody, RequestValidationError } from "@/lib/security/request-validation";
 import { NextResponse } from "next/server";
+import { getNotificationConfig } from "@/lib/communications/notification-config";
+import { createCommunicationDatabase } from "@/lib/communications/database";
 
 import {
   getCommunicationConfig,
@@ -38,7 +40,9 @@ export async function POST(request: Request) {
   const config = getCommunicationConfig();
   const secret = config.resend.webhookSecret;
 
-  if (!secret) {
+  const notificationSecret = getNotificationConfig().resend.webhookSecret;
+
+  if (!secret && !notificationSecret) {
     return NextResponse.json(
       { error: "Webhook unavailable" },
       { status: 503 }
@@ -83,15 +87,10 @@ export async function POST(request: Request) {
     );
   }
 
-  if (
-    !verifyWebhookSignature({
-      rawBody,
-      eventId,
-      timestamp,
-      signature,
-      secret,
-    })
-  ) {
+  const matches = (key: string | null) => Boolean(key && verifyWebhookSignature({ rawBody, eventId, timestamp, signature, secret: key }));
+  const crmVerified = matches(secret);
+  const notificationVerified = matches(notificationSecret);
+  if (!crmVerified && !notificationVerified) {
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401 }
@@ -117,7 +116,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    await ingestResendEvent(event);
+    if (notificationVerified) {
+      const db = createCommunicationDatabase();
+      const { error } = await db.from("portal_notification_provider_events").upsert({
+        provider: "resend",
+        event_id: event.eventId,
+        provider_message_id: event.messageId,
+        event_type: event.eventType,
+        occurred_at: event.occurredAt,
+      }, { onConflict: "provider,event_id", ignoreDuplicates: true });
+      if (error) throw new Error("Notification event persistence failed");
+    }
+    if (crmVerified) await ingestResendEvent(event);
 
     return NextResponse.json({
       received: true,
