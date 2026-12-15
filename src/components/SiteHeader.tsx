@@ -534,6 +534,14 @@ export function SiteHeader({
                         </Link>
                       </li>
                     );
+                  <li>
+                    <Link
+                      href="/login"
+                      className="inline-flex items-center whitespace-nowrap rounded-full border border-[var(--sandstone-sand-gold)]/60 px-3 py-2 text-[12px] font-bold uppercase tracking-[0.08em] text-[var(--sandstone-sand-gold)] transition hover:bg-[var(--sandstone-sand-gold)] hover:text-[var(--sandstone-navy)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)]"
+                    >
+                      Login
+                    </Link>
+                  </li>
                   })}
                 </ul>
               </nav>
@@ -817,6 +825,14 @@ export function SiteHeader({
                         </Link>
                       </li>
                     );
+                  <li>
+                    <Link
+                      href="/login"
+                      className="inline-flex items-center whitespace-nowrap rounded-full border border-white/60 px-3 py-1.5 text-[13px] font-semibold text-white transition hover:border-[var(--sandstone-sand-gold)] hover:bg-[var(--sandstone-sand-gold)] hover:text-[var(--sandstone-navy)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)] xl:text-[15px]"
+                    >
+                      Login
+                    </Link>
+                  </li>
                   })}
                 </ul>
               </nav>
@@ -835,6 +851,7 @@ export function SiteHeader({
               item.href !== "/areas" &&
               item.href !== "#resources",
           ),
+          { label: "Login", href: "/login" },
         ]}
         resourceItems={RESOURCES_NAV_MENU}
         areaItems={AREAS_NAV_MENU}
