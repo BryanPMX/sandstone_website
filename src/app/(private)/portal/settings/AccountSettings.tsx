@@ -59,8 +59,7 @@ const preferenceOptions: {
   {
     key: "email_updates",
     title: "Email updates",
-    description: "Receive important updates by email.",
-    future: true,
+    description: "Receive important portal updates at your account email address. Your notification preferences above determine which categories are included.",
   },
   {
     key: "marketing_emails",
@@ -366,7 +365,7 @@ export default function AccountSettings({
             </h2>
 
             <p className="text-sm text-gray-500">
-              Choose which updates you want to receive.
+              Choose which portal updates you want to receive and whether important updates should also be sent to your account email.
             </p>
           </div>
         </div>
@@ -382,6 +381,22 @@ export default function AccountSettings({
               void savePreferences();
             }}
           >
+            <div className="mb-4 rounded-xl border border-[#e5dfd7] bg-[#faf9f7] p-4">
+              <p className="text-sm font-semibold text-[#253471]">
+                Email notifications
+              </p>
+              <p className="mt-1 text-sm text-gray-600">
+                Email updates use your account email address.
+                You can change your preferences at any time.
+                Saving your preferences does not immediately send an email.
+                Delivery is subject to service availability.
+              </p>
+              <p className="mt-2 text-xs text-gray-500">
+                Text message notifications are not currently available.
+                Phone call preferences are managed separately.
+              </p>
+            </div>
+
             <div className="divide-y divide-[#e5dfd7]">
               {preferenceOptions.map((option) => (
                 <label
@@ -399,7 +414,7 @@ export default function AccountSettings({
 
                     {option.future && (
                       <span className="mt-1 block text-xs text-[#8b7355]">
-                        Email delivery not yet available
+                        Marketing emails are not currently available
                       </span>
                     )}
                   </span>
