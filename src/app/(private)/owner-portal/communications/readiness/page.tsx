@@ -91,6 +91,7 @@ export default async function CommunicationReadinessPage() {
         className="flex flex-wrap gap-3"
       >
         {[
+          ["Notification Center", "/owner-portal/communications/notifications"],
           ["Settings", "/owner-portal/communications/settings"],
           ["Templates", "/owner-portal/communications/templates"],
           ["Suppressions", "/owner-portal/communications/suppressions"],

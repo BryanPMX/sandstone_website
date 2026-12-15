@@ -160,6 +160,14 @@ export async function CommunicationDashboard({
             Suppression register
           </Link>
         )}
+        {role === "owner" && (
+          <Link
+            href="/owner-portal/communications/notifications"
+            className="ml-3 mt-5 inline-flex items-center rounded-lg border border-[#d0ae8c] bg-[#d0ae8c] px-5 py-3 text-sm font-semibold text-[#1d2858] hover:bg-[#b79678]"
+          >
+            Notification Center
+          </Link>
+        )}
       </header>
 
       {notice && (
