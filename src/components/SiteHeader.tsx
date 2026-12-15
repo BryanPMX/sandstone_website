@@ -534,6 +534,7 @@ export function SiteHeader({
                         </Link>
                       </li>
                     );
+                  })}
                   <li>
                     <Link
                       href="/login"
@@ -542,7 +543,6 @@ export function SiteHeader({
                       Login
                     </Link>
                   </li>
-                  })}
                 </ul>
               </nav>
             </>
@@ -825,6 +825,7 @@ export function SiteHeader({
                         </Link>
                       </li>
                     );
+                  })}
                   <li>
                     <Link
                       href="/login"
@@ -833,7 +834,6 @@ export function SiteHeader({
                       Login
                     </Link>
                   </li>
-                  })}
                 </ul>
               </nav>
             </>
