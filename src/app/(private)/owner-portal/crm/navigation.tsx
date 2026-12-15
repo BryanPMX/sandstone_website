@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PhoneOff } from "lucide-react";
 import { usePathname } from "next/navigation";
 import {
     LayoutDashboard,
@@ -17,6 +18,11 @@ import {
 const base = "/owner-portal/crm";
 
 const navigation = [
+    {
+        label: "Do Not Call",
+        href: "/owner-portal/do-not-call",
+        icon: PhoneOff,
+    },
     { label: "Overview", href: base, icon: LayoutDashboard },
     { label: "Command center", href: `${base}/oversight`, icon: BarChart3 },
     { label: "Contacts", href: `${base}/contacts`, icon: Users },

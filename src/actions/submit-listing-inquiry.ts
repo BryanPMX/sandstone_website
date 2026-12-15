@@ -168,12 +168,32 @@ export async function submitListingInquiry(
     };
   }
 
+  const rawCallPreference = formData.get("phoneCallPreference");
+
+  if (
+    rawCallPreference !== null &&
+    rawCallPreference !== "" &&
+    rawCallPreference !== "allow" &&
+    rawCallPreference !== "deny"
+  ) {
+    return {
+      success: false,
+      error: "Invalid phone call preference.",
+    };
+  }
+
+  const phoneCallPreference =
+    rawCallPreference === "allow" || rawCallPreference === "deny"
+      ? rawCallPreference
+      : "unspecified";
+
   const result = await submitNativeLead(
     "listing_inquiry",
     {
       firstName: firstName.slice(0, 100),
       lastName: lastName.slice(0, 100),
       fullName: data.fullName,
+      phoneCallPreference,
       sourceTracking: readLeadSource(formData),
       email: data.email,
       phone: data.phone,

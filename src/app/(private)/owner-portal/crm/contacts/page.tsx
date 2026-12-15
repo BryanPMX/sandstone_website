@@ -1,3 +1,4 @@
+import { DoNotCallWarning } from "@/components/DoNotCallWarning";
 import Link from "next/link";
 import { requireOwnerSession } from "@/lib/supabase/owner-session";
 import {
@@ -332,6 +333,7 @@ export default async function ContactsPage({
                                     >
                                         View
                                     </Link>
+                                <DoNotCallWarning contactId={contact.id} compact />
                                 </td>
                             </tr>
                         ))}

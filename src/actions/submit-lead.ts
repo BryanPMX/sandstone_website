@@ -123,10 +123,30 @@ export async function submitLeadForForm(
     };
   }
 
+  const rawCallPreference = formData.get("phoneCallPreference");
+
+  if (
+    rawCallPreference !== null &&
+    rawCallPreference !== "" &&
+    rawCallPreference !== "allow" &&
+    rawCallPreference !== "deny"
+  ) {
+    return {
+      success: false,
+      error: "Invalid phone call preference.",
+    };
+  }
+
+  const phoneCallPreference =
+    rawCallPreference === "allow" || rawCallPreference === "deny"
+      ? rawCallPreference
+      : "unspecified";
+
   const result = await submitNativeLead(
     formType,
     {
       firstName: parsed.data.firstName.trim(),
+      phoneCallPreference,
       sourceTracking: readLeadSource(formData),
       lastName: parsed.data.lastName.trim(),
       email: parsed.data.email.trim(),

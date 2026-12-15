@@ -1,3 +1,4 @@
+import { DoNotCallWarning } from "@/components/DoNotCallWarning";
 import DeleteLeadButton from "../delete-lead-button";
 import Link from "next/link";
 import {
@@ -162,6 +163,7 @@ export default async function LeadProfilePage({
             </header>
 
             <ResultMessage result={result} />
+            <DoNotCallWarning contactId={lead.contact_id} />
 
             <div className="flex justify-end">
                 <DeleteLeadButton

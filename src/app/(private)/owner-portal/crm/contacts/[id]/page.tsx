@@ -1,3 +1,4 @@
+import { DoNotCallWarning } from "@/components/DoNotCallWarning";
 import { ContactAutomationLink } from "@/components/automation/ContactAutomationLink";
 import Link from "next/link";
 import { ContactCommunicationLinks } from "@/components/communications/ContactCommunicationLinks";
@@ -199,6 +200,7 @@ export default async function ContactProfilePage({
       <ContactAutomationLink role="owner" />
 
             <ResultMessage result={result} />
+            <DoNotCallWarning contactId={contact.id} />
 
             {contact.status === "active" && (
                 <div className="flex justify-end">

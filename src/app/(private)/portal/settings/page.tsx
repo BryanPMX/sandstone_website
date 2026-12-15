@@ -3,6 +3,7 @@ import { revokeClientSessions } from "@/actions/session-security";
 
 import Link from "next/link";
 import AccountSettings from "./AccountSettings";
+import PhoneCallPreferences from "./PhoneCallPreferences";
 
 import {
   getClientPreferences,
@@ -11,7 +12,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
   const { supabase, user } =
     await requireCommunicationSession();
 
@@ -70,6 +76,12 @@ export default async function SettingsPage() {
       </section>
 
       <SessionSecurity action={revokeClientSessions} />
+
+      <PhoneCallPreferences
+        notice={typeof params.phone_notice === "string"
+          ? params.phone_notice
+          : undefined}
+      />
 
       <AccountSettings
         profile={profile}

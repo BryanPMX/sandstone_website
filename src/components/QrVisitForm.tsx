@@ -1,6 +1,7 @@
 "use client";
 
 import { collectLeadSource } from "@/lib/lead-source-tracking";
+import { PhoneCallPreference } from "@/components/PhoneCallPreference";
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -364,6 +365,8 @@ export function QrVisitForm({
             </p>
           </fieldset>
         </div>
+
+        <PhoneCallPreference disabled={isPending} />
 
         <Button
           type="submit"

@@ -1,6 +1,7 @@
 "use client";
 
 import { collectLeadSource } from "@/lib/lead-source-tracking";
+import { PhoneCallPreference } from "@/components/PhoneCallPreference";
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -498,6 +499,8 @@ export function LeadCaptureSection({
             </fieldset>
           </div>
         </div>
+
+        <PhoneCallPreference disabled={isPending} />
 
         <Button
           type="submit"

@@ -1,3 +1,4 @@
+import { PhoneOff } from "lucide-react";
 import WorkspaceNavLink from "@/components/portal/WorkspaceNavLink";
 import "@/components/portal/portal-workspace.css";
 import { Database as MigrationNavIcon } from "lucide-react";
@@ -26,6 +27,11 @@ export const metadata: Metadata = {
 };
 
 const navigation = [
+  {
+    label: "Do Not Call List",
+    href: "/owner-portal/do-not-call",
+    icon: PhoneOff,
+  },
   {
     label: "Data Migration",
     href: "/owner-portal/migration",

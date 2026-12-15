@@ -1,6 +1,7 @@
 "use client";
 
 import { collectLeadSource } from "@/lib/lead-source-tracking";
+import { PhoneCallPreference } from "@/components/PhoneCallPreference";
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitListingInquiry } from "@/actions/submit-listing-inquiry";
@@ -300,6 +301,8 @@ export function ListingInquiryCard({
         </div>
 
         {/* Submit */}
+        <PhoneCallPreference disabled={isPending} />
+
         <Button
           type="submit"
           className="mt-2 w-full rounded-lg bg-[var(--sandstone-navy)] py-3 text-base font-semibold text-white transition hover:opacity-95"

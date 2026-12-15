@@ -26,6 +26,7 @@ export interface NativeLeadPayload {
   listingPath?: string;
   listingPrice?: string;
   listingAgentName?: string;
+  phoneCallPreference?: "allow" | "deny" | "unspecified";
   acceptTransactionalSms: boolean;
   acceptMarketingSms: boolean;
 }
