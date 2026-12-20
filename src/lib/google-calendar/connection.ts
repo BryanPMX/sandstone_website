@@ -391,3 +391,381 @@ export function calendarCallbackDestination(
 
   return url;
 }
+
+
+type CalendarAccess = {
+  calendarId: string;
+  accessToken: string;
+};
+
+type CalendarShowing = {
+  id: string;
+  user_id: string;
+  listing_id: string;
+  spark_id: string | null;
+  listing_source: string | null;
+  confirmed_at: string | null;
+  status: string;
+  updated_at: string;
+};
+
+type GoogleShowingEvent = {
+  etag?: string;
+  status?: string;
+  extendedProperties?: {
+    private?: Record<string, string>;
+  };
+};
+
+type AgentSession = Awaited<ReturnType<typeof requireAgentSession>>;
+
+async function getCalendarAccess(
+  agentId: string
+): Promise<CalendarAccess | null> {
+  const connection = await readConnection(agentId);
+
+  if (
+    !connection?.calendar_id ||
+    !connection.encrypted_refresh_token
+  ) {
+    return null;
+  }
+
+  const settings = config();
+
+  const refreshToken = open(
+    connection.encrypted_refresh_token,
+    `refresh:${agentId}`
+  );
+
+  const response = await fetch(TOKEN_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({
+      client_id: settings.clientId,
+      client_secret: settings.secret,
+      refresh_token: refreshToken,
+      grant_type: "refresh_token",
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+
+  if (!response.ok) {
+    throw new Error("Google Calendar authorization needs attention.");
+  }
+
+  const token = await response.json() as {
+    access_token?: string;
+  };
+
+  if (!token.access_token) {
+    throw new Error("Google Calendar authorization failed.");
+  }
+
+  return {
+    calendarId: connection.calendar_id,
+    accessToken: token.access_token,
+  };
+}
+
+function showingEventId(showingId: string) {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      showingId
+    )
+  ) {
+    throw new Error("Invalid showing identifier.");
+  }
+
+  return `s${showingId.replace(/-/g, "").toLowerCase()}`;
+}
+
+async function writeGoogleShowing(
+  access: CalendarAccess,
+  showing: CalendarShowing
+) {
+  if (
+    showing.status !== "confirmed" &&
+    showing.status !== "cancelled"
+  ) {
+    return;
+  }
+
+  const id = showingEventId(showing.id);
+
+  const base =
+    `${CALENDAR_URL}/${encodeURIComponent(access.calendarId)}/events`;
+
+  const eventUrl = `${base}/${id}`;
+
+  const headers = {
+    Authorization: `Bearer ${access.accessToken}`,
+    "Content-Type": "application/json",
+  };
+
+  const existingResponse = await fetch(eventUrl, {
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+
+  let existing: GoogleShowingEvent | null = null;
+
+  if (existingResponse.ok) {
+    existing = await existingResponse.json() as GoogleShowingEvent;
+  } else if (
+    existingResponse.status !== 404 &&
+    existingResponse.status !== 410
+  ) {
+    throw new Error("Unable to inspect Google Calendar event.");
+  }
+
+  if (
+    existing?.status === "cancelled" ||
+    existingResponse.status === 410
+  ) {
+    if (showing.status === "cancelled") return;
+
+    throw new Error("Google event was removed outside Sandstone.");
+  }
+
+  if (existing) {
+    const metadata = existing.extendedProperties?.private;
+
+    if (
+      metadata?.sandstoneManaged !== "1" ||
+      metadata.sandstoneShowingId !== showing.id ||
+      !existing.etag
+    ) {
+      throw new Error("Calendar event ownership could not be verified.");
+    }
+
+    if (
+      metadata.sandstoneVersion &&
+      Date.parse(metadata.sandstoneVersion) >
+        Date.parse(showing.updated_at)
+    ) {
+      return;
+    }
+  }
+
+  if (showing.status === "cancelled") {
+    if (!existing) return;
+
+    const response = await fetch(
+      `${eventUrl}?sendUpdates=none`,
+      {
+        method: "DELETE",
+        headers: {
+          ...headers,
+          "If-Match": existing.etag!,
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      }
+    );
+
+    if (
+      !response.ok &&
+      response.status !== 404 &&
+      response.status !== 410
+    ) {
+      throw new Error("Unable to remove cancelled Google event.");
+    }
+
+    return;
+  }
+
+  if (!showing.confirmed_at) {
+    throw new Error("Showing appointment time is missing.");
+  }
+
+  const start = new Date(showing.confirmed_at);
+
+  if (!Number.isFinite(start.getTime())) {
+    throw new Error("Invalid showing appointment time.");
+  }
+
+  const end = new Date(start.getTime() + 30 * 60 * 1000);
+
+  const propertyUrl = new URL(
+    `/listings/${encodeURIComponent(showing.listing_id)}`,
+    "https://www.sandstone.homes"
+  );
+
+  if (showing.spark_id) {
+    propertyUrl.searchParams.set("sparkId", showing.spark_id);
+  }
+
+  if (
+    showing.listing_source === "active" ||
+    showing.listing_source === "my"
+  ) {
+    propertyUrl.searchParams.set("src", showing.listing_source);
+  }
+
+  const event = {
+    summary: "Sandstone Property Showing",
+    description:
+      `Property: ${propertyUrl.toString()}\n\n` +
+      "Manage this appointment through the Sandstone Agent Portal.",
+    start: {
+      dateTime: start.toISOString(),
+      timeZone: "America/Denver",
+    },
+    end: {
+      dateTime: end.toISOString(),
+      timeZone: "America/Denver",
+    },
+    visibility: "private",
+    transparency: "opaque",
+    extendedProperties: {
+      private: {
+        sandstoneManaged: "1",
+        sandstoneShowingId: showing.id,
+        sandstoneVersion: showing.updated_at,
+      },
+    },
+  };
+
+  const response = await fetch(
+    `${existing ? eventUrl : base}?sendUpdates=none`,
+    {
+      method: existing ? "PATCH" : "POST",
+      headers: existing
+        ? { ...headers, "If-Match": existing.etag! }
+        : headers,
+      body: JSON.stringify(
+        existing ? event : { ...event, id }
+      ),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Google Calendar event synchronization failed.");
+  }
+}
+
+async function syncAssignedShowing(
+  session: AgentSession,
+  access: CalendarAccess,
+  clientId: string,
+  showingId: string
+) {
+  const assignment = await session.supabase
+    .from("client_agent_assignments")
+    .select("user_id")
+    .eq("user_id", clientId)
+    .eq("agent_slug", session.agent.slug)
+    .maybeSingle();
+
+  if (assignment.error || !assignment.data) {
+    throw new Error("Client assignment could not be verified.");
+  }
+
+  const { data, error } = await session.supabase
+    .from("showing_requests")
+    .select(
+      "id, user_id, listing_id, spark_id, listing_source, confirmed_at, status, updated_at"
+    )
+    .eq("id", showingId)
+    .eq("user_id", clientId)
+    .maybeSingle();
+
+  if (error || !data) {
+    throw new Error("Showing unavailable for synchronization.");
+  }
+
+  await writeGoogleShowing(access, data as CalendarShowing);
+}
+
+export async function syncShowingToGoogleBestEffort(
+  clientId: string,
+  showingId: string
+) {
+  try {
+    const session = await requireAgentSession();
+    const access = await getCalendarAccess(session.user.id);
+
+    if (!access) return;
+
+    await syncAssignedShowing(
+      session,
+      access,
+      clientId,
+      showingId
+    );
+  } catch {
+    // Never undo a valid Sandstone appointment because Google failed.
+    // Do not log Google credentials, client data or API response bodies.
+    console.warn("Showing calendar synchronization requires retry.");
+  }
+}
+
+export async function syncUpcomingGoogleShowings(): Promise<
+  "synced" | "sync-error" | "sync-limit"
+> {
+  const session = await requireAgentSession();
+
+  try {
+    const access = await getCalendarAccess(session.user.id);
+
+    if (!access) return "sync-error";
+
+    const assignments = await session.supabase
+      .from("client_agent_assignments")
+      .select("user_id")
+      .eq("agent_slug", session.agent.slug);
+
+    if (assignments.error) return "sync-error";
+
+    const ids = (assignments.data ?? []).map(
+      (assignment) => assignment.user_id
+    );
+
+    if (!ids.length) return "synced";
+
+    const showings = await session.supabase
+      .from("showing_requests")
+      .select("id, user_id")
+      .in("user_id", ids)
+      .in("status", ["confirmed", "cancelled"])
+      .gte("confirmed_at", new Date().toISOString())
+      .order("confirmed_at")
+      .limit(21);
+
+    if (showings.error) return "sync-error";
+
+    const rows = showings.data ?? [];
+
+    if (rows.length > 20) return "sync-limit";
+
+    let failed = false;
+
+    for (let i = 0; i < rows.length; i += 4) {
+      const results = await Promise.allSettled(
+        rows.slice(i, i + 4).map((showing) =>
+          syncAssignedShowing(
+            session,
+            access,
+            showing.user_id,
+            showing.id
+          )
+        )
+      );
+
+      if (results.some((result) => result.status === "rejected")) {
+        failed = true;
+      }
+    }
+
+    return failed ? "sync-error" : "synced";
+  } catch {
+    return "sync-error";
+  }
+}

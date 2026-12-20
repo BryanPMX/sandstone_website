@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { syncShowingToGoogleBestEffort } from "@/lib/google-calendar/connection";
 import { fetchPropertyCardById } from "@/services/listings.service";
 import { requireAssignedClient, isClientUuid } from "@/lib/supabase/agent-clients";
 
@@ -124,6 +125,10 @@ export async function updateShowing(
 
   if (error || !data) {
     throw new Error("Showing changed or is no longer accessible.");
+  }
+
+  if (["confirm", "reschedule", "cancel"].includes(operation)) {
+    await syncShowingToGoogleBestEffort(clientId, showingId);
   }
 
   refresh(clientId);
@@ -277,7 +282,7 @@ export async function createShowing(formData: FormData) {
 
   const appointment = date.toISOString();
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("showing_requests")
     .insert({
       user_id: clientId,
@@ -287,15 +292,19 @@ export async function createShowing(formData: FormData) {
       requested_at: appointment,
       confirmed_at: appointment,
       status: "confirmed",
-    });
+    })
+    .select("id")
+    .single();
 
   if (error?.code === "23505") {
     throw new Error("This client already has an active showing for this property.");
   }
 
-  if (error) {
+  if (error || !data) {
     throw new Error("Unable to schedule showing.");
   }
+
+  await syncShowingToGoogleBestEffort(clientId, data.id);
 
   refresh(clientId);
 }

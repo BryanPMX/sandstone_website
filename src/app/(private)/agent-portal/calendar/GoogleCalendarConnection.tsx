@@ -3,6 +3,7 @@ import { getGoogleCalendarStatus } from "@/lib/google-calendar/connection";
 import {
   connectGoogleCalendar,
   disconnectGoogleCalendar,
+  syncGoogleCalendarShowings,
 } from "./google-actions";
 
 export default async function GoogleCalendarConnection({
@@ -43,6 +44,26 @@ export default async function GoogleCalendarConnection({
         </p>
       )}
 
+      {result === "synced" && (
+        <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">
+          Upcoming showings successfully synchronized.
+        </p>
+      )}
+
+      {result === "sync-error" && (
+        <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          Some appointments could not be synchronized. Your Sandstone
+          appointments are unchanged. Retry or reconnect Google Calendar.
+        </p>
+      )}
+
+      {result === "sync-limit" && (
+        <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          More than 20 upcoming appointment records require review.
+          Contact your administrator for bulk synchronization.
+        </p>
+      )}
+
       {status === "unavailable" ? (
         <p className="mt-4 text-sm text-gray-500">
           Google Calendar integration is not available yet.
@@ -55,8 +76,9 @@ export default async function GoogleCalendarConnection({
       ) : status === "connected" ? (
         <>
           <p className="mt-4 text-sm text-gray-600">
-            Your dedicated calendar is connected. Appointment
-            synchronization will be enabled in the next update.
+            Sandstone automatically syncs scheduled showings to your
+            dedicated Google Calendar. Use Sync Showings to copy existing
+            upcoming appointments or retry failed synchronization.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <a
@@ -67,6 +89,18 @@ export default async function GoogleCalendarConnection({
             >
               Open Google Calendar
             </a>
+            <form action={syncGoogleCalendarShowings}>
+              <button className="min-h-[44px] rounded-lg border border-[#253471] px-4 py-2 text-sm font-semibold text-[#253471]">
+                Sync Showings
+              </button>
+            </form>
+
+            <form action={connectGoogleCalendar}>
+              <button className="min-h-[44px] rounded-lg border px-4 py-2 text-sm font-medium">
+                Reconnect Google
+              </button>
+            </form>
+
             <form action={disconnectGoogleCalendar}>
               <button className="min-h-[44px] rounded-lg border px-4 py-2 text-sm font-medium">
                 Disconnect from Sandstone
