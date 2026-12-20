@@ -3,6 +3,10 @@
                   {
                       "path":  "/api/internal/notifications/run",
                       "schedule":  "* * * * *"
+                  },
+                  {
+                      "path":  "/api/internal/google-calendar/import",
+                      "schedule":  "*/5 * * * *"
                   }
               ]
 }

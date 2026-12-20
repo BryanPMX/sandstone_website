@@ -1,5 +1,6 @@
 import Link from "next/link";
 import GoogleCalendarConnection from "./GoogleCalendarConnection";
+import { getMyImportedGoogleEvents } from "@/lib/google-calendar/connection";
 import { getShowingReferenceTime } from "@/lib/supabase/showings";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireAgentSession } from "@/lib/supabase/agent-session";
@@ -25,7 +26,7 @@ type Event = {
   id: string;
   title: string;
   date: string;
-  kind: "Task" | "Showing";
+  kind: "Task" | "Showing" | "Google";
   href: string;
 };
 
@@ -95,7 +96,16 @@ export default async function AgentCalendar({
     throw new Error("Unable to load appointments.");
   }
 
+  const importedEvents = await getMyImportedGoogleEvents();
+
   const events: Event[] = [
+    ...importedEvents.map((event) => ({
+      id: `google-${event.id}`,
+      title: event.title,
+      date: event.start,
+      kind: "Google" as const,
+      href: "https://calendar.google.com/",
+    })),
     ...(tasks.data ?? []).map((t) => ({
       id: `task-${t.id}`,
       title: t.title,
@@ -229,6 +239,7 @@ export default async function AgentCalendar({
         <div className="mt-4 flex gap-5 text-xs text-gray-600">
           <span>Blue - Tasks</span>
           <span>Beige - Showings</span>
+<span>Google - Calendar appointments</span>
         </div>
       </section>
 

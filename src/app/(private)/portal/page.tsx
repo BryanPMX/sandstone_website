@@ -1,3 +1,4 @@
+import GoogleAppointments from "@/components/portal/GoogleAppointments";
 import ProfileCompletion from "@/components/portal/ProfileCompletion";
 import Image from "next/image";
 import Link from "next/link";
@@ -137,6 +138,8 @@ export default async function PortalPage() {
           </Link>
         </div>
       </section>
+
+      <GoogleAppointments />
 
       <section className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:gap-3 xl:grid-cols-4">
         {stats.map(({ label, icon: Icon }) => (

@@ -1,3 +1,4 @@
+import GoogleAppointments from "@/components/portal/GoogleAppointments";
 import Link from "next/link";
 import { getShowingReferenceTime } from "@/lib/supabase/showings";
 import {
@@ -181,6 +182,7 @@ export default async function MyShowingsPage({
 
   return (
     <div className="space-y-7">
+      <GoogleAppointments />
       <Link
         href="/portal"
         className="inline-flex items-center gap-2 text-sm font-medium text-sandstone-navy hover:underline"

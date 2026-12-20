@@ -7,6 +7,9 @@ import {
   createDecipheriv,
 } from "node:crypto";
 import { cookies } from "next/headers";
+import { createHmac } from "node:crypto";
+import { getPortalProfile } from "@/lib/supabase/profile";
+import { createClient as createSessionClient } from "@/lib/supabase/server";
 import { createClient } from "@supabase/supabase-js";
 import { requireAgentSession } from "@/lib/supabase/agent-session";
 
@@ -768,4 +771,399 @@ export async function syncUpcomingGoogleShowings(): Promise<
   } catch {
     return "sync-error";
   }
+}
+
+
+type ImportedAppointment = {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  clientId: string | null;
+};
+
+type IncomingGoogleEvent = {
+  id?: string;
+  summary?: string;
+  description?: string;
+  status?: string;
+  eventType?: string;
+  visibility?: string;
+  start?: { dateTime?: string };
+  end?: { dateTime?: string };
+  extendedProperties?: {
+    private?: Record<string, string>;
+  };
+};
+
+function calendarClientCode(agentId: string, clientId: string) {
+  return createHmac("sha256", config().key)
+    .update(`calendar-client:${agentId}:${clientId}`)
+    .digest("hex")
+    .slice(0, 24);
+}
+
+function extractClientCode(description: string) {
+  const normalized = description
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/?(?:div|p)>/gi, "\n")
+    .replace(/\r\n/g, "\n");
+
+  const matches = [
+    ...normalized.matchAll(
+      /^Sandstone-Client:[ \t]*([a-f0-9]{24})[ \t]*$/gm
+    ),
+  ];
+
+  return matches.length === 1 ? matches[0][1] : null;
+}
+
+async function importGoogleEventsForAgent(agentId: string) {
+  const db = database();
+
+  const account = await db
+    .from("agent_accounts")
+    .select("agent_slug")
+    .eq("user_id", agentId)
+    .eq("active", true)
+    .eq("must_change_password", false)
+    .maybeSingle();
+
+  const role = await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", agentId)
+    .maybeSingle();
+
+  if (
+    account.error || !account.data ||
+    role.error || role.data?.role !== "agent"
+  ) {
+    return false;
+  }
+
+  const access = await getCalendarAccess(agentId);
+
+  if (!access) return false;
+
+  const started = new Date();
+  const assignments = await db
+    .from("client_agent_assignments")
+    .select("user_id")
+    .eq("agent_slug", account.data.agent_slug);
+
+  if (assignments.error) {
+    throw new Error("Unable to verify calendar assignments.");
+  }
+
+  const clients = new Map<string, string>();
+
+  for (const assignment of assignments.data ?? []) {
+    clients.set(
+      calendarClientCode(agentId, assignment.user_id),
+      assignment.user_id
+    );
+  }
+
+  const appointments: ImportedAppointment[] = [];
+  let pageToken: string | undefined;
+
+  for (let page = 0; page < 4; page++) {
+    const url = new URL(
+      `${CALENDAR_URL}/${encodeURIComponent(access.calendarId)}/events`
+    );
+
+    url.search = new URLSearchParams({
+      timeMin: new Date(
+        started.getTime() - 86400000
+      ).toISOString(),
+      timeMax: new Date(
+        started.getTime() + 90 * 86400000
+      ).toISOString(),
+      singleEvents: "true",
+      showDeleted: "false",
+      maxResults: "250",
+      ...(pageToken ? { pageToken } : {}),
+    }).toString();
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${access.accessToken}`,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      throw new Error("Google Calendar import failed.");
+    }
+
+    const result = await response.json() as {
+      items?: IncomingGoogleEvent[];
+      nextPageToken?: string;
+    };
+
+    for (const event of result.items ?? []) {
+      if (
+        !event.id ||
+        event.status === "cancelled" ||
+        (event.eventType && event.eventType !== "default") ||
+        event.extendedProperties?.private?.sandstoneManaged === "1" ||
+        /^s[0-9a-f]{32}$/.test(event.id) ||
+        !event.start?.dateTime ||
+        !event.end?.dateTime
+      ) {
+        continue;
+      }
+
+      const start = new Date(event.start.dateTime);
+      const end = new Date(event.end.dateTime);
+
+      if (
+        !Number.isFinite(start.getTime()) ||
+        !Number.isFinite(end.getTime()) ||
+        end.getTime() <= start.getTime()
+      ) {
+        continue;
+      }
+
+      const code = extractClientCode(event.description ?? "");
+
+      appointments.push({
+        id: event.id,
+        title: event.summary?.trim().slice(0, 160) || "Appointment",
+        start: start.toISOString(),
+        end: end.toISOString(),
+        clientId: code ? clients.get(code) ?? null : null,
+      });
+    }
+
+    pageToken = result.nextPageToken;
+
+    if (!pageToken) break;
+  }
+
+  if (pageToken) {
+    throw new Error("Calendar import exceeded the supported event limit.");
+  }
+
+  const current = await readConnection(agentId);
+
+  if (
+    current?.calendar_id !== access.calendarId ||
+    !current.encrypted_refresh_token
+  ) {
+    return false;
+  }
+
+  const snapshot = {
+    agent_id: agentId,
+    calendar_id: access.calendarId,
+    events: appointments,
+    synced_at: started.toISOString(),
+  };
+
+  const initial = await db
+    .from("agent_google_event_snapshots")
+    .upsert(snapshot, {
+      onConflict: "agent_id",
+      ignoreDuplicates: true,
+    });
+
+  if (initial.error) {
+    throw new Error("Unable to initialize calendar import.");
+  }
+
+  const updated = await db
+    .from("agent_google_event_snapshots")
+    .update(snapshot)
+    .eq("agent_id", agentId)
+    .lt("synced_at", started.toISOString());
+
+  if (updated.error) {
+    throw new Error("Unable to save calendar import.");
+  }
+
+  return true;
+}
+
+export async function importMyGoogleEvents() {
+  const { user } = await requireAgentSession();
+
+  try {
+    return await importGoogleEventsForAgent(user.id);
+  } catch {
+    return false;
+  }
+}
+
+export async function getAgentGoogleClientCodes() {
+  const session = await requireAgentSession();
+
+  const assignments = await session.supabase
+    .from("client_agent_assignments")
+    .select("user_id")
+    .eq("agent_slug", session.agent.slug);
+
+  if (assignments.error) return [];
+
+  const ids = (assignments.data ?? []).map((row) => row.user_id);
+
+  if (!ids.length) return [];
+
+  const profiles = await session.supabase
+    .from("profiles")
+    .select("id, first_name, last_name")
+    .in("id", ids);
+
+  if (profiles.error) return [];
+
+  return (profiles.data ?? []).map((profile) => ({
+    name: `${profile.first_name} ${profile.last_name}`.trim(),
+    code: calendarClientCode(session.user.id, profile.id),
+  }));
+}
+
+async function readImportedEvents(
+  agentId: string
+): Promise<ImportedAppointment[]> {
+  const connection = await readConnection(agentId);
+
+  if (
+    !connection?.calendar_id ||
+    !connection.encrypted_refresh_token
+  ) {
+    return [];
+  }
+
+  const { data, error } = await database()
+    .from("agent_google_event_snapshots")
+    .select("events, synced_at")
+    .eq("agent_id", agentId)
+    .eq("calendar_id", connection.calendar_id)
+    .gte(
+      "synced_at",
+      new Date(Date.now() - 20 * 60000).toISOString()
+    )
+    .maybeSingle();
+
+  if (error || !data || !Array.isArray(data.events)) {
+    return [];
+  }
+
+  return data.events as ImportedAppointment[];
+}
+
+export async function getMyImportedGoogleEvents() {
+  const { user } = await requireAgentSession();
+
+  try {
+    return await readImportedEvents(user.id);
+  } catch {
+    return [];
+  }
+}
+
+export async function getClientGoogleAppointments() {
+  await getPortalProfile();
+
+  const supabase = await createSessionClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+
+  if (
+    error || !user ||
+    user.is_anonymous || !user.email_confirmed_at
+  ) {
+    return [];
+  }
+
+  try {
+    const db = database();
+
+    const assignment = await db
+      .from("client_agent_assignments")
+      .select("agent_slug")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (assignment.error || !assignment.data) return [];
+
+    const account = await db
+      .from("agent_accounts")
+      .select("user_id")
+      .eq("agent_slug", assignment.data.agent_slug)
+      .eq("active", true)
+      .eq("must_change_password", false)
+      .maybeSingle();
+
+    if (account.error || !account.data) return [];
+
+    const events = await readImportedEvents(account.data.user_id);
+
+    return events
+      .filter((event) =>
+        event.clientId === user.id &&
+        Date.parse(event.end) > Date.now()
+      )
+      .sort((a, b) => a.start.localeCompare(b.start))
+      .map(({ id, title, start, end }) => ({
+        id, title, start, end,
+      }));
+  } catch {
+    return [];
+  }
+}
+
+export async function importConnectedGoogleCalendars() {
+  const db = database();
+
+  const connections = await db
+    .from("agent_google_calendar_connections")
+    .select("agent_id")
+    .not("calendar_id", "is", null)
+    .not("encrypted_refresh_token", "is", null)
+    .limit(100);
+
+  if (connections.error) {
+    throw new Error("Unable to load connected calendars.");
+  }
+
+  const ids = (connections.data ?? []).map((row) => row.agent_id);
+
+  if (!ids.length) {
+    return { imported: 0, failed: 0 };
+  }
+
+  const snapshots = await db
+    .from("agent_google_event_snapshots")
+    .select("agent_id, synced_at")
+    .in("agent_id", ids);
+
+  if (snapshots.error) {
+    throw new Error("Unable to load calendar sync status.");
+  }
+
+  const times = new Map<string, number>(
+    (snapshots.data ?? []).map((row) => [
+      row.agent_id,
+      Date.parse(row.synced_at),
+    ])
+  );
+
+  const selected = ids.sort(
+    (a, b) => (times.get(a) ?? 0) - (times.get(b) ?? 0)
+  ).slice(0, 10);
+
+  const results = await Promise.allSettled(
+    selected.map((agentId) => importGoogleEventsForAgent(agentId))
+  );
+
+  const imported = results.filter(
+    (result) => result.status === "fulfilled" && result.value
+  ).length;
+
+  return {
+    imported,
+    failed: selected.length - imported,
+  };
 }
