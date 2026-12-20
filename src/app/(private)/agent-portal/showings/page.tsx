@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getShowingReferenceTime } from "@/lib/supabase/showings";
 import {
   CalendarDays,
   Clock,
@@ -10,6 +11,7 @@ import {
 import { requireAgentSession } from "@/lib/supabase/agent-session";
 
 import {
+  createShowing,
   updateShowing,
   addShowingNote,
   deleteShowingNote,
@@ -47,6 +49,7 @@ export default async function AgentShowingsPage({
 }) {
   const { supabase, agent } = await requireAgentSession();
   const params = await searchParams;
+  const referenceTime = await getShowingReferenceTime();
 
   const selected =
     typeof params.status === "string" &&
@@ -145,6 +148,65 @@ export default async function AgentShowingsPage({
         <p className="mt-3 text-sm text-white/80">
           Manage appointments for your assigned clients.
         </p>
+      </section>
+
+            <section className="rounded-xl border bg-white p-4 sm:p-6">
+        <h2 className="text-lg font-bold text-[#253471]">
+          Schedule a Showing
+        </h2>
+
+        <p className="mb-5 mt-2 text-sm text-gray-500">
+          Schedule a property appointment for an assigned client.
+        </p>
+
+        {profiles.length > 0 ? (
+          <AppointmentForm
+            action={createShowing}
+            label="Schedule Showing"
+          >
+            <label className="block text-sm font-medium">
+              Assigned client
+              <select
+                name="client_id"
+                required
+                defaultValue=""
+                className="mt-2 w-full rounded-lg border p-3"
+              >
+                <option value="" disabled>Select a client</option>
+
+                {profiles.map((profile) => (
+                  <option key={profile.id} value={profile.id}>
+                    {profile.first_name} {profile.last_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block text-sm font-medium">
+              Sandstone property link
+              <input
+                name="listing"
+                required
+                maxLength={1000}
+                placeholder="https://www.sandstone.homes/listings/..."
+                className="mt-2 w-full rounded-lg border p-3"
+              />
+            </label>
+
+            <Link
+              href="/listings"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-sm font-semibold text-[#253471] underline"
+            >
+              Browse properties
+            </Link>
+          </AppointmentForm>
+        ) : (
+          <p className="text-sm text-gray-500">
+            Assign a client before scheduling showings.
+          </p>
+        )}
       </section>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -300,7 +362,7 @@ export default async function AgentShowingsPage({
 
                 <div className="flex flex-wrap gap-3">
                   {showing.confirmed_at &&
-                    new Date(showing.confirmed_at).getTime() <= Date.now() && (
+                    new Date(showing.confirmed_at).getTime() <= referenceTime && (
                     <form action={updateShowing.bind(
                       null,
                       showing.user_id,

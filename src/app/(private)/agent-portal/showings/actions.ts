@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { fetchPropertyCardById } from "@/services/listings.service";
 import { requireAssignedClient, isClientUuid } from "@/lib/supabase/agent-clients";
 
 async function requireShowing(
@@ -30,6 +31,7 @@ async function requireShowing(
 function refresh(clientId: string) {
   revalidatePath("/agent-portal");
   revalidatePath("/agent-portal/showings");
+  revalidatePath("/agent-portal/calendar");
   revalidatePath(`/agent-portal/clients/${clientId}`);
   revalidatePath("/portal");
   revalidatePath("/portal/showings");
@@ -183,6 +185,116 @@ export async function deleteShowingNote(
 
   if (error || !data) {
     throw new Error("Unable to remove showing note.");
+  }
+
+  refresh(clientId);
+}
+
+export async function createShowing(formData: FormData) {
+  const clientId = formData.get("client_id");
+
+  if (typeof clientId !== "string" || !isClientUuid(clientId)) {
+    throw new Error("Select an assigned client.");
+  }
+
+  const { supabase } = await requireAssignedClient(clientId);
+
+  const rawListing = formData.get("listing");
+  const rawAppointment = formData.get("appointment");
+
+  if (typeof rawListing !== "string" || !rawListing.trim()) {
+    throw new Error("Enter a valid Sandstone property link.");
+  }
+
+  let url: URL;
+
+  try {
+    url = new URL(
+      rawListing.trim(),
+      "https://www.sandstone.homes"
+    );
+  } catch {
+    throw new Error("Invalid property link.");
+  }
+
+  if (
+    url.protocol !== "https:" ||
+    !["sandstone.homes", "www.sandstone.homes"].includes(url.hostname)
+  ) {
+    throw new Error("Use a Sandstone property link.");
+  }
+
+  const match = url.pathname.match(/^\/listings\/([^/]+)\/?$/);
+
+  if (!match) {
+    throw new Error("Use an individual property listing link.");
+  }
+
+  const listingId = decodeURIComponent(match[1]);
+  const sparkId = url.searchParams.get("sparkId") ?? undefined;
+  const source = url.searchParams.get("src");
+
+  if (
+    !listingId ||
+    listingId.length > 200 ||
+    /^demo-/i.test(listingId) ||
+    (sparkId && sparkId.length > 200)
+  ) {
+    throw new Error("Invalid property identifier.");
+  }
+
+  if (
+    typeof rawAppointment !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(rawAppointment)
+  ) {
+    throw new Error("Select a valid appointment time.");
+  }
+
+  const date = new Date(rawAppointment);
+  const now = Date.now();
+
+  if (
+    !Number.isFinite(date.getTime()) ||
+    date.getTime() <= now ||
+    date.getTime() > now + 90 * 86400000
+  ) {
+    throw new Error("Schedule a future appointment within 90 days.");
+  }
+
+  const property = await fetchPropertyCardById(
+    listingId,
+    sparkId,
+    source === "active" || source === "my" ? source : undefined
+  );
+
+  if (
+    !property ||
+    property.routeId !== listingId ||
+    (sparkId && property.sparkId !== sparkId)
+  ) {
+    throw new Error("Property is currently unavailable.");
+  }
+
+  const appointment = date.toISOString();
+
+  const { error } = await supabase
+    .from("showing_requests")
+    .insert({
+      user_id: clientId,
+      listing_id: property.routeId,
+      spark_id: property.sparkId ?? null,
+      listing_source: property.sparkSource ?? null,
+      requested_at: appointment,
+      confirmed_at: appointment,
+      status: "confirmed",
+    });
+
+  if (error?.code === "23505") {
+    throw new Error("This client already has an active showing for this property.");
+  }
+
+  if (error) {
+    throw new Error("Unable to schedule showing.");
   }
 
   refresh(clientId);

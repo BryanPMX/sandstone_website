@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getShowingReferenceTime } from "@/lib/supabase/showings";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -17,11 +18,10 @@ import {
   type ShowingFilter,
   type ShowingSort,
   getUpcomingShowingCount,
-  getPendingShowingCount,
   type ShowingStatus,
 } from "@/lib/supabase/showings";
 import { fetchPropertyCardById } from "@/services/listings.service";
-import { CancelShowingButton } from "@/components/portal/CancelShowingButton";
+
 
 export const dynamic = "force-dynamic";
 
@@ -70,12 +70,11 @@ export default async function MyShowingsPage({
   await getPortalProfile();
 
   const params = await searchParams;
+  const referenceTime = await getShowingReferenceTime();
 
   const allowedStatuses: ShowingFilter[] = [
     "all",
-    "pending",
     "confirmed",
-    "declined",
     "cancelled",
     "completed",
   ];
@@ -94,7 +93,7 @@ export default async function MyShowingsPage({
 
   const requestedPage = Number(params.page ?? "1");
 
-  const [result, upcoming, pending, completed] =
+  const [result, upcoming, completed] =
     await Promise.all([
       getShowingPage({
         status,
@@ -102,7 +101,6 @@ export default async function MyShowingsPage({
         page: requestedPage,
       }).catch(() => null),
       getUpcomingShowingCount().catch(() => null),
-      getPendingShowingCount().catch(() => null),
       getCompletedShowingCount().catch(() => null),
     ]);
 
@@ -125,11 +123,7 @@ export default async function MyShowingsPage({
       value: upcoming,
       icon: CalendarCheck,
     },
-    {
-      label: "Pending",
-      value: pending,
-      icon: Clock,
-    },
+
     {
       label: "Completed",
       value: completed,
@@ -206,7 +200,7 @@ export default async function MyShowingsPage({
           </h1>
 
           <p className="mt-2 text-sm text-gray-500">
-            Manage your property tours and appointment requests.
+            View the property showings scheduled by your agent.
           </p>
         </div>
 
@@ -219,7 +213,7 @@ export default async function MyShowingsPage({
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {stats.map(({ label, value, icon: Icon }) => (
           <div
             key={label}
@@ -259,10 +253,10 @@ export default async function MyShowingsPage({
               className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm"
             >
               <option value="all">All showings</option>
-              <option value="pending">Pending approval</option>
+
               <option value="confirmed">Confirmed</option>
               <option value="completed">Completed</option>
-              <option value="declined">Declined</option>
+
               <option value="cancelled">Cancelled</option>
             </select>
           </label>
@@ -277,10 +271,10 @@ export default async function MyShowingsPage({
               defaultValue={sort}
               className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm"
             >
-              <option value="newest">Recently requested</option>
-              <option value="oldest">Oldest requests</option>
+              <option value="newest">Recently scheduled</option>
+              <option value="oldest">Oldest appointments</option>
               <option value="appointment">
-                Preferred appointment date
+                Appointment date
               </option>
             </select>
           </label>
@@ -313,7 +307,7 @@ export default async function MyShowingsPage({
 
       <section className="space-y-4">
         <h2 className="font-heading text-xl font-bold text-sandstone-navy">
-          Your showing requests
+          Your scheduled showings
         </h2>
 
         {requests === null ? (
@@ -357,11 +351,11 @@ export default async function MyShowingsPage({
             </div>
 
             <h3 className="mt-5 text-lg font-bold text-sandstone-navy">
-              No showing requests yet
+              No scheduled showings yet
             </h3>
 
             <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
-              Find a property you love and request a private showing.
+              Your agent will coordinate your property tours.
               Your appointments will appear here.
             </p>
 
@@ -458,17 +452,11 @@ export default async function MyShowingsPage({
                     )}
                   </div>
 
-                  {request.status === "pending" && (
-                    <p className="mb-4 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
-                      Your preferred appointment is awaiting agent approval.
-                      Please wait for confirmation before attending.
-                      You can cancel this pending request below.
-                    </p>
-                  )}
+
 
                   {request.status === "confirmed" && (
                     <div className="mb-4 rounded-lg bg-green-50 p-3 text-xs leading-relaxed text-green-800">
-                      {appointment.getTime() > Date.now()
+                      {appointment.getTime() > referenceTime
                         ? "Your showing is confirmed."
                         : "The scheduled appointment time has passed."}
                       {" "}Contact your agent if you need to change
@@ -516,9 +504,7 @@ export default async function MyShowingsPage({
                       </Link>
                     )}
 
-                    {request.status === "pending" && (
-                      <CancelShowingButton requestId={request.id} />
-                    )}
+
                   </div>
                 </article>
               );

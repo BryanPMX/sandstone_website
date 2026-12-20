@@ -72,6 +72,8 @@ export const getShowingRequests = cache(
         "id, listing_id, spark_id, listing_source, requested_at, confirmed_at, client_notes, status, created_at, updated_at"
       )
       .eq("user_id", context.user.id)
+      .in("status", ["confirmed", "completed", "cancelled"])
+      .not("confirmed_at", "is", null)
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -171,7 +173,9 @@ export async function getShowingPage({
         "id, listing_id, spark_id, listing_source, requested_at, confirmed_at, client_notes, status, created_at, updated_at",
         { count: "exact" }
       )
-      .eq("user_id", context!.user.id);
+      .eq("user_id", context!.user.id)
+      .in("status", ["confirmed", "completed", "cancelled"])
+      .not("confirmed_at", "is", null);
 
     if (status !== "all") {
       request = request.eq("status", status);
@@ -210,7 +214,7 @@ export async function getShowingPage({
   const offset = (currentPage - 1) * SHOWINGS_PAGE_SIZE;
 
   const orderColumn =
-    sort === "appointment" ? "requested_at" : "created_at";
+    sort === "appointment" ? "confirmed_at" : "created_at";
 
   const { data, error } = await filteredQuery()
     .order(orderColumn, {
@@ -255,3 +259,7 @@ export const getCompletedShowingCount = cache(
     return count ?? 0;
   }
 );
+
+export async function getShowingReferenceTime(): Promise<number> {
+  return Date.now();
+}

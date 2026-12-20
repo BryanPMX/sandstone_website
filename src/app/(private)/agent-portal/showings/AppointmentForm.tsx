@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
 function SubmitButton({ label }: { label: string }) {
@@ -19,9 +19,11 @@ function SubmitButton({ label }: { label: string }) {
 export default function AppointmentForm({
   action,
   label,
+  children,
 }: {
   action: (formData: FormData) => Promise<void>;
   label: string;
+  children?: ReactNode;
 }) {
   const [value, setValue] = useState("");
 
@@ -37,6 +39,7 @@ export default function AppointmentForm({
 
   return (
     <form action={action} className="space-y-3">
+      {children}
       <label className="block text-sm font-medium">
         Appointment date and time
         <input

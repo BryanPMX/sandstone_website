@@ -8,7 +8,7 @@ import { getDocumentCount } from "@/lib/supabase/documents";
 import { getUnreadMessageCount } from "@/lib/supabase/communication";
 import RecentActivity from "./RecentActivity";
 import { getSavedPropertyCount } from "@/lib/supabase/saved-properties";
-import { getUpcomingShowingCount, getPendingShowingCount } from "@/lib/supabase/showings";
+import { getUpcomingShowingCount } from "@/lib/supabase/showings";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -65,11 +65,9 @@ export default async function PortalPage() {
   const [
     savedPropertyCount,
     upcomingShowingCount,
-    pendingShowingCount,
     documentCount, unreadMessageCount] = await Promise.all([
     getSavedPropertyCount().catch(() => null),
     getUpcomingShowingCount().catch(() => null),
-    getPendingShowingCount().catch(() => null),
     getDocumentCount().catch(() => null), getUnreadMessageCount().catch(() => null),
   ]);
   const journeyResult = await getClientJourney()
@@ -479,11 +477,7 @@ export default async function PortalPage() {
                   : `${upcomingShowingCount} upcoming ${upcomingShowingCount === 1 ? "showing" : "showings"}`}
             </p>
             <p className="mt-2 text-xs leading-relaxed text-gray-500">
-              {pendingShowingCount === null
-                ? "Pending request information is unavailable."
-                : pendingShowingCount > 0
-                  ? `You have ${pendingShowingCount} pending ${pendingShowingCount === 1 ? "request" : "requests"} awaiting agent approval.`
-                  : "Request a private tour of a property you love."}
+              Your agent will schedule and manage your appointments.
             </p>
 
             <Link
