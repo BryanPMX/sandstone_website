@@ -12,7 +12,7 @@ import {
   TERMS_AND_CONDITIONS_LABEL,
 } from "@/constants/site";
 
-const LAST_UPDATED = "July 30, 2026";
+const LAST_UPDATED = "December 20, 2026";
 
 export const metadata = {
   title: `${PRIVACY_POLICY_LABEL} | ${FOOTER_BRAND}`,
@@ -268,7 +268,59 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2>9. Changes to This Privacy Policy</h2>
+            <h2>9. Google Calendar Integration</h2>
+
+            <p>
+              Sandstone agents may optionally connect a Google account
+              to synchronize real estate appointments through a dedicated
+              Sandstone calendar created by our application.
+            </p>
+
+            <p>
+              We access event identifiers, titles, appointment dates and
+              times, and event descriptions needed to identify explicit
+              client-sharing references. We use this information to
+              synchronize appointments and display them in Sandstone.
+              We do not request access to unrelated personal calendars.
+            </p>
+
+            <p>
+              When an agent explicitly assigns a Google Calendar appointment
+              to a client, its title and scheduled time are made available
+              to that assigned client. Private event descriptions and
+              attendee lists are not displayed to clients.
+            </p>
+
+            <p>
+              Calendar authorization credentials are encrypted and stored
+              on our server. Imported appointment information is stored
+              to provide synchronization. Sandstone does not use Google
+              Calendar data for advertising or sell that data.
+            </p>
+
+            <p>
+              Agents may disconnect Google Calendar in the Agent Portal
+              and revoke access through their Google Account settings.
+              Disconnecting removes the stored authorization credential
+              and imported appointment snapshot from Sandstone.
+              Events already stored in Google Calendar remain under
+              the agent&apos;s control.
+            </p>
+
+            <p>
+              Sandstone&apos;s use and transfer of information received
+              from Google APIs will adhere to the Google API Services
+              User Data Policy, including its Limited Use requirements.
+            </p>
+
+            <p>
+              You may contact Sandstone to request access to or deletion
+              of stored Google Calendar integration data.
+            </p>
+          </section>
+
+          <section>
+            <h2>10. Changes to This Privacy Policy</h2>
 
             <p>
               We may update this Privacy Policy periodically to reflect changes
@@ -282,7 +334,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2>10. Contact Us</h2>
+            <h2>11. Contact Us</h2>
 
             <p>
               For questions about this Privacy Policy, our privacy practices, or

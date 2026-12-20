@@ -380,6 +380,15 @@ export async function disconnectGoogleCalendarConnection() {
   if (error) {
     throw new Error("Unable to disconnect calendar.");
   }
+
+  const cleanup = await database()
+    .from("agent_google_event_snapshots")
+    .delete()
+    .eq("agent_id", user.id);
+
+  if (cleanup.error) {
+    throw new Error("Calendar disconnected but data cleanup requires attention.");
+  }
 }
 
 export function calendarCallbackDestination(
@@ -1097,6 +1106,14 @@ export async function getClientGoogleAppointments() {
       .maybeSingle();
 
     if (account.error || !account.data) return [];
+
+    const role = await db
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", account.data.user_id)
+      .maybeSingle();
+
+    if (role.error || role.data?.role !== "agent") return [];
 
     const events = await readImportedEvents(account.data.user_id);
 
