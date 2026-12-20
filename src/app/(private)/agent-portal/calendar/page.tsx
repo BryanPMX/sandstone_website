@@ -1,4 +1,6 @@
 import Link from "next/link";
+import GoogleCalendarConnection from "./GoogleCalendarConnection";
+import { getShowingReferenceTime } from "@/lib/supabase/showings";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireAgentSession } from "@/lib/supabase/agent-session";
 
@@ -34,12 +36,12 @@ function monthKey(date: Date) {
 export default async function AgentCalendar({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ month?: string; google?: string }>;
 }) {
   const { supabase, user, agent } = await requireAgentSession();
   const params = await searchParams;
 
-  const today = dayKey.format(new Date());
+  const today = dayKey.format(new Date(await getShowingReferenceTime()));
 
   const requested =
     typeof params.month === "string" &&
@@ -133,6 +135,8 @@ export default async function AgentCalendar({
           Appointments and task deadlines - Mountain Time
         </p>
       </section>
+
+      <GoogleCalendarConnection result={params.google} />
 
       <section className="rounded-xl border bg-white p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
