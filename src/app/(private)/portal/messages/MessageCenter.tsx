@@ -301,7 +301,7 @@ function ConversationPanel({
 
   return (
     <section className="overflow-hidden rounded-2xl border border-[#e5dfd7] bg-white shadow-sm">
-      <header className="flex items-center gap-4 border-b border-[#e5dfd7] p-5">
+      <header className="flex flex-wrap items-center gap-3 border-b border-[#e5dfd7] p-3 sm:flex-nowrap sm:gap-4 sm:p-5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#253471] text-lg font-semibold text-white">
           {agentName(conversation.agent_slug)
             .split(" ")
@@ -433,7 +433,7 @@ function ConversationPanel({
       </div>
 
       {conversation.status === "active" ? (
-        <div className="border-t border-[#e5dfd7] p-4 sm:p-5">
+        <div className="border-t border-[#e5dfd7] p-3 sm:p-5">
           {error && (
             <div
               role="alert"
@@ -580,7 +580,7 @@ export default function MessageCenter({
 
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="rounded-2xl border border-[#e5dfd7] bg-white p-4 shadow-sm">
+      <aside className="min-w-0 rounded-2xl border border-[#e5dfd7] bg-white p-3 shadow-sm sm:p-4">
         <h2 className="mb-4 font-semibold text-[#253471]">
           Conversations
         </h2>
@@ -596,7 +596,7 @@ export default function MessageCenter({
               onClick={() =>
                 setSelectedId(conversation.id)
               }
-              className={`w-[220px] shrink-0 rounded-xl border p-3 text-left focus-visible:outline-2 focus-visible:outline-[#253471] xl:w-full ${
+              className={`w-[180px] shrink-0 rounded-xl sm:w-[220px] border p-3 text-left focus-visible:outline-2 focus-visible:outline-[#253471] xl:w-full ${
                 selected.id === conversation.id
                   ? "border-[#b79678] bg-[#f8f6f3]"
                   : "border-transparent hover:bg-gray-50"

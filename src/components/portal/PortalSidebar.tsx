@@ -153,7 +153,7 @@ export default function PortalSidebar() {
         aria-label={mobileOpen ? "Close portal menu" : "Open portal menu"}
         aria-expanded={mobileOpen}
         aria-controls="portal-sidebar"
-        className="fixed left-4 top-4 z-[60] flex h-11 w-11 items-center justify-center rounded-xl bg-sandstone-navy text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b79678] lg:hidden"
+        className="fixed left-3 top-2.5 z-[60] sm:left-4 sm:top-4 flex h-11 w-11 items-center justify-center rounded-xl bg-sandstone-navy text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b79678] lg:hidden"
       >
         {mobileOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
@@ -178,7 +178,7 @@ export default function PortalSidebar() {
           mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
       >
-        <div className="border-b border-white/10 px-6 pb-6 pt-16 lg:pt-7">
+        <div className="border-b border-white/10 px-6 pb-4 pt-16 lg:pb-6 lg:pt-7">
           <Link
             href="/portal"
             onClick={() => setMobileOpen(false)}
@@ -201,7 +201,7 @@ export default function PortalSidebar() {
 
         <nav
           aria-label="Client portal navigation"
-          className="flex-1 space-y-6 px-4 py-6"
+          className="flex-1 space-y-4 px-3 py-4 lg:space-y-6 lg:px-4 lg:py-6"
         >
           {groups.map((group) => (
             <div key={group.label}>

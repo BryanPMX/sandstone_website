@@ -165,8 +165,8 @@ export default async function AgentDashboard() {
   ];
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl bg-[#253471] p-5 text-white sm:p-8">
+    <div className="space-y-4 sm:space-y-6">
+      <section className="rounded-2xl bg-[#253471] p-4 text-white sm:p-8">
         <p className="text-sm font-medium text-[#d0ae8c]">
           SANDSTONE REAL ESTATE GROUP
         </p>
@@ -196,7 +196,7 @@ export default async function AgentDashboard() {
         </section>
       )}
 
-      <section className="rounded-xl border bg-white p-5 sm:p-6">
+      <section className="min-w-0 rounded-xl border bg-white p-4 sm:p-6">
         <h2 className="text-lg font-bold text-[#253471]">
           Needs Your Attention
         </h2>
@@ -205,7 +205,7 @@ export default async function AgentDashboard() {
           Review outstanding work and recent client activity.
         </p>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-4 grid gap-2 min-[360px]:grid-cols-2 sm:gap-3 xl:grid-cols-4">
           {[
             {
               label: "Overdue tasks",
@@ -247,12 +247,12 @@ export default async function AgentDashboard() {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-2 min-[360px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {metrics.map(({ label, value, icon: Icon, href }) => (
           <Link
             key={label}
             href={`/agent-portal/${href}`}
-            className="rounded-xl border bg-white p-5 hover:border-[#b79678]"
+            className="min-w-0 rounded-xl border bg-white p-3 hover:border-[#b79678] sm:p-5"
           >
             <Icon className="mb-4 h-5 w-5 text-[#b79678]" />
             <p className="text-sm text-gray-500">{label}</p>
@@ -263,7 +263,7 @@ export default async function AgentDashboard() {
         ))}
       </div>
 
-      <section className="rounded-xl border bg-white p-5 sm:p-6">
+      <section className="min-w-0 rounded-xl border bg-white p-4 sm:p-6">
         <h2 className="mb-4 text-lg font-bold text-[#253471]">
           Quick Actions
         </h2>
@@ -300,7 +300,7 @@ export default async function AgentDashboard() {
       </section>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <section className="rounded-xl border bg-white p-5 sm:p-6">
+        <section className="min-w-0 rounded-xl border bg-white p-4 sm:p-6">
           <h2 className="mb-4 text-lg font-bold text-[#253471]">
             Upcoming and Overdue Tasks
           </h2>
@@ -331,7 +331,7 @@ export default async function AgentDashboard() {
           ))}
         </section>
 
-        <section className="rounded-xl border bg-white p-5 sm:p-6">
+        <section className="min-w-0 rounded-xl border bg-white p-4 sm:p-6">
           <h2 className="mb-4 text-lg font-bold text-[#253471]">
             Upcoming Appointments
           </h2>
@@ -359,7 +359,7 @@ export default async function AgentDashboard() {
         </section>
       </div>
 
-      <section className="rounded-xl border bg-white p-5 sm:p-6">
+      <section className="min-w-0 rounded-xl border bg-white p-4 sm:p-6">
         <h2 className="mb-4 text-lg font-bold text-[#253471]">
           Recent Activity
         </h2>

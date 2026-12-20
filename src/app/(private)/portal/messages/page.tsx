@@ -15,7 +15,7 @@ export default async function MessagesPage() {
     .catch(() => null);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <header>
         <p className="text-xs font-semibold uppercase tracking-widest text-[#8b7355]">
           Client Portal
@@ -42,8 +42,8 @@ export default async function MessagesPage() {
       </div>
 
       {conversations !== null && (
-        <section className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#e5dfd7] bg-white p-5">
+        <section className="grid grid-cols-2 gap-2 sm:gap-3">
+          <div className="min-w-0 rounded-xl border border-[#e5dfd7] bg-white p-3 sm:p-5">
             <p className="text-sm text-gray-500">
               Active conversations
             </p>
@@ -56,7 +56,7 @@ export default async function MessagesPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#e5dfd7] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#e5dfd7] bg-white p-3 sm:p-5">
             <p className="text-sm text-gray-500">
               Recent closed conversations
             </p>

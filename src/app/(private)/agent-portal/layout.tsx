@@ -1,4 +1,5 @@
 import WorkspaceNavLink from "@/components/portal/WorkspaceNavLink";
+import AgentResponsiveSidebar from "@/components/portal/AgentResponsiveSidebar";
 import "@/components/portal/portal-workspace.css";
 import { BarChart3 as AnalyticsNavIcon } from "lucide-react";
 import { Workflow as AutomationNavIcon } from "lucide-react";
@@ -70,15 +71,15 @@ export default async function AgentPortalLayout({
   const { agent, user } = await requireAgentSession();
 
   return (
-    <div className="sandstone-workspace min-h-screen bg-[#f8f6f3] lg:flex">
+    <div className="sandstone-workspace agent-workspace min-h-dvh bg-[#f8f6f3] lg:flex">
       <a
         href="#agent-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-4"
       >
         Skip to main content
       </a>
-      <aside className="bg-[#1d2858] p-5 text-white lg:min-h-screen lg:w-64 lg:shrink-0">
-        <div className="border-b border-white/15 pb-5">
+      <AgentResponsiveSidebar>
+        <div className="hidden border-b border-white/15 pb-5 lg:block">
           <p className="text-xl font-semibold tracking-widest">SANDSTONE</p>
           <p className="mt-1 text-xs tracking-wider text-[#d0ae8c]">
             REAL ESTATE GROUP
@@ -88,12 +89,12 @@ export default async function AgentPortalLayout({
           </p>
         </div>
 
-        <nav aria-label="Agent workspace navigation" className="mt-5 flex flex-wrap gap-2 lg:flex-col">
+        <nav aria-label="Agent workspace navigation" className="mt-3 grid gap-1 min-[400px]:grid-cols-2 lg:mt-5 lg:flex lg:flex-col lg:gap-2">
           {navigation.map(({ label, href, icon: Icon }) => (
             <WorkspaceNavLink
               key={href}
               href={href}
-              className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm hover:bg-white/10"
+              className="flex min-h-[44px] min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-white/10 lg:px-4 lg:py-3"
             >
               <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#d0ae8c]" />
               {label}
@@ -101,33 +102,33 @@ export default async function AgentPortalLayout({
           ))}
         </nav>
 
-        <form action={agentLogout} className="mt-8">
-          <button className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm hover:bg-white/10">
+        <form action={agentLogout} className="mt-4 border-t border-white/15 pt-3 lg:mt-8 lg:border-0 lg:pt-0">
+          <button className="flex min-h-[44px] min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-white/10 lg:px-4 lg:py-3">
             <LogOut className="h-5 w-5" />
             Sign out
           </button>
         </form>
-      </aside>
+      </AgentResponsiveSidebar>
 
       <div className="min-w-0 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 bg-white px-6 py-5">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-3 py-3 sm:px-6 lg:py-5">
           <div>
-            <p className="text-xs uppercase tracking-widest text-[#8b7355]">
+            <p className="hidden text-xs uppercase tracking-widest text-[#8b7355] sm:block">
               Sandstone workspace
             </p>
-            <h1 className="mt-1 text-xl font-semibold text-[#253471]">
-              Personal Agent Workspace
+            <h1 className="text-base font-semibold text-[#253471] sm:mt-1 sm:text-xl">
+              Agent Workspace
             </h1>
           </div>
 
-          <div className="min-w-0 break-all text-right">
+          <div className="hidden min-w-0 text-right sm:block">
             <p className="text-sm font-semibold text-[#253471]">{agent.name}</p>
             <p className="text-xs text-gray-500">{user.email}</p>
           </div>
         </header>
 
         <main id="agent-main-content" tabIndex={-1} className="mx-auto min-w-0 max-w-[1600px] p-4 sm:p-6 lg:p-8">
-          <div className="mb-5 flex justify-end"><UnreadCounts /></div>{children}
+          <div className="mb-3 flex justify-end sm:mb-5"><UnreadCounts /></div>{children}
         </main>
 
         <footer className="border-t border-gray-200 p-5 text-center text-xs text-gray-500">

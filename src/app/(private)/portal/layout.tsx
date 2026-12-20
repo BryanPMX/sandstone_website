@@ -28,7 +28,7 @@ export default async function PortalLayout({
     await getUnreadNotificationCount().catch(() => null);
 
   return (
-    <div className="sandstone-workspace flex min-h-dvh bg-sandstone-off-white">
+    <div className="sandstone-workspace client-workspace flex min-h-dvh bg-sandstone-off-white">
       <a
         href="#portal-main"
         className="sr-only z-[100] rounded-lg bg-[#253471] px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

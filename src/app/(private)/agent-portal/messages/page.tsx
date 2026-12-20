@@ -33,8 +33,8 @@ export default async function AgentMessagesPage({
   );
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl bg-[#253471] p-7 text-white">
+    <div className="space-y-4 sm:space-y-6">
+      <section className="rounded-2xl bg-[#253471] p-4 text-white sm:p-7">
         <p className="text-xs uppercase tracking-widest text-[#d0ae8c]">
           Sandstone Agent Portal
         </p>
@@ -48,8 +48,8 @@ export default async function AgentMessagesPage({
         </p>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <section className="rounded-xl border bg-white p-5">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4">
+        <section className="min-w-0 rounded-xl border bg-white p-3 sm:p-5">
           <p className="text-sm text-gray-500">
             Active conversations
           </p>
@@ -58,7 +58,7 @@ export default async function AgentMessagesPage({
           </p>
         </section>
 
-        <section className="rounded-xl border bg-white p-5">
+        <section className="min-w-0 rounded-xl border bg-white p-3 sm:p-5">
           <p className="text-sm text-gray-500">
             Recent unread messages
           </p>
@@ -68,20 +68,20 @@ export default async function AgentMessagesPage({
         </section>
       </div>
 
-      <section className="grid overflow-hidden rounded-2xl border bg-white lg:grid-cols-[300px_1fr]">
-        <aside className="border-b lg:border-b-0 lg:border-r">
+      <section className="grid min-w-0 overflow-hidden rounded-2xl border bg-white xl:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className="min-w-0 border-b xl:border-b-0 xl:border-r">
           <div className="border-b p-4">
             <h2 className="font-bold text-[#253471]">
               Client Inbox
             </h2>
           </div>
 
-          <div className="max-h-[650px] overflow-y-auto">
+          <div className="flex gap-2 overflow-x-auto p-2 xl:block xl:max-h-[650px] xl:overflow-y-auto xl:p-0">
             {inbox.map((item) => (
               <Link
                 key={item.id}
                 href={`/agent-portal/messages?conversation=${item.id}`}
-                className={`block border-b p-4 ${
+                className={`block w-[200px] shrink-0 rounded-lg border p-3 xl:w-full xl:rounded-none xl:border-x-0 xl:border-t-0 xl:p-4 ${
                   selected?.id === item.id
                     ? "bg-[#f8f6f3]"
                     : "hover:bg-gray-50"
@@ -110,7 +110,7 @@ export default async function AgentMessagesPage({
         <div className="min-w-0">
           {selected && thread ? (
             <>
-              <header className="flex items-center justify-between gap-3 border-b p-4">
+              <header className="flex flex-wrap items-center justify-between gap-3 border-b p-3 sm:p-4">
                 <div>
                   <h2 className="font-bold text-[#253471]">
                     {selected.name}

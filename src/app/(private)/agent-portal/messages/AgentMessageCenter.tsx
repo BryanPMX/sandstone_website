@@ -244,8 +244,8 @@ export default function AgentMessageCenter({
   }
 
   return (
-    <div className="flex min-h-[560px] flex-col">
-      <div className="max-h-[560px] flex-1 space-y-4 overflow-y-auto bg-[#f8f6f3] p-4">
+    <div className="flex min-h-0 min-w-0 flex-col xl:min-h-[560px]">
+      <div className="h-[clamp(240px,42dvh,420px)] min-w-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#f8f6f3] p-3 xl:h-auto xl:max-h-[560px] xl:p-4">
         {hasMore && (
           <button
             onClick={loadOlder}
@@ -282,13 +282,13 @@ export default function AgentMessageCenter({
               }`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 ${
+                className={`min-w-0 max-w-[90%] rounded-2xl px-3 py-3 sm:max-w-[85%] sm:px-4 ${
                   mine
                     ? "bg-[#253471] text-white"
                     : "border bg-white text-gray-800"
                 }`}
               >
-                <p className="whitespace-pre-wrap break-words text-sm">
+                <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm">
                   {message.body}
                 </p>
 
@@ -341,7 +341,7 @@ export default function AgentMessageCenter({
           className="w-full resize-none rounded-xl border p-3 text-sm"
         />
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-gray-500">
             {body.length}/5000
           </span>

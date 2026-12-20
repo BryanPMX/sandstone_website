@@ -43,18 +43,18 @@ export default function PortalHeader({
     unreadNotifications !== null && unreadNotifications > 0;
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-[76px] items-center justify-between gap-3 border-b border-gray-200 bg-white px-3 pl-20 sm:px-8 sm:pl-20 lg:pl-8">
+    <header className="sticky top-0 z-30 flex min-h-[64px] items-center justify-between gap-2 sm:min-h-[76px] sm:gap-3 border-b border-gray-200 bg-white px-3 pl-16 sm:px-8 sm:pl-20 lg:pl-8">
       <div className="min-w-0">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sandstone-bronze">
           Client Portal
         </p>
 
-        <h1 className="mt-1 truncate text-lg font-bold text-sandstone-navy">
+        <h1 className="mt-1 truncate text-base font-bold sm:text-lg text-sandstone-navy">
           {title}
         </h1>
       </div>
 
-      <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+      <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-5">
         <Link
           href="/portal/notifications"
           aria-label={

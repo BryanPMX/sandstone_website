@@ -80,6 +80,48 @@
   }
 }
 
+/* Mobile improvements for client and agent portals only. */
+@media (max-width: 1023px) {
+  :is(.client-workspace, .agent-workspace) main {
+    min-width: 0;
+  }
+
+  :is(.client-workspace, .agent-workspace) main [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  :is(.client-workspace, .agent-workspace) main :where(
+    input, textarea, select
+  ) {
+    min-width: 0;
+  }
+
+  :is(.client-workspace, .agent-workspace) main :where(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select
+  ) {
+    min-height: 44px;
+  }
+
+  :is(.client-workspace, .agent-workspace) main :where(
+    button[type="submit"]
+  ) {
+    min-height: 44px;
+  }
+
+  :is(.client-workspace, .agent-workspace) main :where(
+    .overflow-x-auto
+  ) {
+    max-width: 100%;
+    overscroll-behavior-inline: contain;
+  }
+
+  .agent-workspace details > summary:focus-visible {
+    outline-color: white;
+    outline-offset: -3px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sandstone-workspace *,
   .sandstone-workspace *::before,

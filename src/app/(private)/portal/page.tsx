@@ -91,7 +91,7 @@ export default async function PortalPage() {
   const journeyProgress = completedMilestones * 20;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       {!profile.profileAvailable && (
         <div
           role="status"
@@ -114,12 +114,12 @@ export default async function PortalPage() {
 
         <div className="absolute inset-0 bg-gradient-to-r from-[#1d2858] via-[#253471]/90 to-[#253471]/30" />
 
-        <div className="relative max-w-2xl px-7 py-12 sm:px-10 sm:py-16">
+        <div className="relative max-w-2xl px-5 py-7 sm:px-10 sm:py-16">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-[#d0ae8c]">
             Luxury. Lifestyle. Legacy.
           </p>
 
-          <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-5xl">
             {profile.firstName
               ? `Welcome back, ${profile.firstName}.`
               : "Welcome back."}
@@ -132,7 +132,7 @@ export default async function PortalPage() {
 
           <Link
             href="/listings"
-            className="mt-7 inline-flex items-center gap-3 rounded-lg bg-[#d0ae8c] px-6 py-3.5 text-sm font-semibold text-[#1d2858] transition hover:bg-[#e0c3a7]"
+            className="mt-5 inline-flex items-center sm:mt-7 gap-3 rounded-lg bg-[#d0ae8c] px-6 py-3.5 text-sm font-semibold text-[#1d2858] transition hover:bg-[#e0c3a7]"
           >
             Explore Properties
             <ArrowRight className="h-4 w-4" />
@@ -140,11 +140,11 @@ export default async function PortalPage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:gap-3 xl:grid-cols-4">
         {stats.map(({ label, icon: Icon }) => (
           <div
             key={label}
-            className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5"
+            className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 sm:p-5"
           >
             <div className="flex items-center justify-between gap-2">
               <Icon className="h-5 w-5 text-sandstone-bronze" />
@@ -271,7 +271,7 @@ export default async function PortalPage() {
       </section>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        <section className="rounded-2xl border border-gray-200 bg-white p-6 xl:col-span-2">
+        <section className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-sandstone-bronze">
@@ -461,7 +461,7 @@ export default async function PortalPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-gray-200 bg-white p-6">
+        <section className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
           <div className="flex items-center gap-3">
             <CalendarDays className="h-5 w-5 text-sandstone-bronze" />
             <h2 className="text-lg text-sandstone-navy">
