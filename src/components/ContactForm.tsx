@@ -8,8 +8,8 @@ type ContactFormProps = {
 };
 
 export function ContactForm({
-  heading = "Have a Question or Ready to Get Started?",
-  subheading = "Tell us a bit about what you're looking for — buying, selling, renting, or just exploring — and our team will follow up personally.",
+  heading = "Let’s Talk Real Estate",
+  subheading = "Buying, selling, renting, or just exploring? Tell us how we can help.",
 }: ContactFormProps) {
   const turnstileSiteKey = getTurnstileSiteKey();
 

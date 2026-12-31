@@ -6,6 +6,7 @@ import { PhoneCallPreference } from "@/components/PhoneCallPreference";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,12 +160,47 @@ export function LeadCaptureSection({
   const hideMessageField = isSellerForm;
   const isHero = hero && Boolean(heroBackgroundUrl);
   const HeadingTag = headingTag;
+  const isContactForm = formType === "contact";
+
+  const securityCheck = (
+    <>
+    {hasCaptchaError && (
+      <div
+        role="alert"
+        aria-live="assertive"
+        className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+      >
+        {state.fieldErrors?.captcha?.[0]}
+      </div>
+    )}
+
+    <div className="space-y-1.5">
+      <p className={isContactForm ? "text-sm font-semibold text-[var(--sandstone-navy)]" : "text-sm font-semibold uppercase tracking-[0.12em] text-[var(--sandstone-navy)]"}>
+        Security Check
+      </p>
+
+      {turnstileSiteKey ? (
+        <TurnstileWidget
+          key={`${formType}-turnstile-${captchaVersion}`}
+          formType={formType}
+          siteKey={turnstileSiteKey}
+          fitContainer={isContactForm}
+        />
+      ) : (
+        <p className="text-sm leading-5 text-red-700">
+          Security verification is temporarily unavailable. Please contact
+          us directly.
+        </p>
+      )}
+    </div>
+    </>
+  );
 
   const formCard = (
-    <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-[0_20px_40px_-26px_rgba(37,52,113,0.45)] ring-1 ring-white/70 backdrop-blur-sm sm:p-5 md:p-6">
+    <div className={isContactForm ? "min-w-0 rounded-2xl border border-[var(--sandstone-navy)]/10 bg-white p-4 shadow-[0_14px_40px_-24px_rgba(37,52,113,0.30)] sm:p-6" : "rounded-2xl border border-white/70 bg-white/80 p-4 shadow-[0_20px_40px_-26px_rgba(37,52,113,0.45)] ring-1 ring-white/70 backdrop-blur-sm sm:p-5 md:p-6"}>
       <form
         action={submitWithRequestKey}
-        className={`[&_input:not([type=checkbox])]:min-h-12 [&_input:not([type=checkbox])]:text-base [&_input]:placeholder:text-slate-600 [&_textarea]:text-base [&_textarea]:placeholder:text-slate-600 ${isHero ? "space-y-3.5" : "space-y-4"}`}
+        className={`[&_input:not([type=checkbox]):not([type=radio]):not([type=hidden])]:min-h-12 [&_input:not([type=checkbox]):not([type=radio]):not([type=hidden])]:text-base [&_input]:placeholder:text-slate-600 [&_textarea]:text-base [&_textarea]:placeholder:text-slate-600 ${isContactForm ? "space-y-4 sm:space-y-5" : isHero ? "space-y-3.5" : "space-y-4"}`}
         onFocus={() => {
           if (!startedRef.current) {
             startedRef.current = true;
@@ -296,6 +332,7 @@ export function LeadCaptureSection({
               name="phone"
               autoComplete="tel"
               type="tel"
+              aria-describedby={isContactForm ? id("phone-sms-notice") : undefined}
               placeholder="(555) 123-4567"
               required
               disabled={isPending}
@@ -310,9 +347,11 @@ export function LeadCaptureSection({
                 {state.fieldErrors.phone[0]}
               </p>
             )}
-            <p className="text-sm leading-6 text-[var(--sandstone-charcoal)]/90">
-              {FORM_PHONE_SMS_NOTICE}
-            </p>
+            {!isContactForm && (
+              <p className="text-sm leading-6 text-[var(--sandstone-charcoal)]/90">
+                {FORM_PHONE_SMS_NOTICE}
+              </p>
+            )}
           </div>
         </div>
 
@@ -373,56 +412,49 @@ export function LeadCaptureSection({
           </div>
         ) : null}
 
-        <div className="space-y-2.5 rounded-xl border border-[var(--sandstone-navy)]/12 bg-white/88 p-3.5 sm:p-4">
-          {hasCaptchaError && (
-            <div
-              role="alert"
-              aria-live="assertive"
-              className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
-            >
-              {state.fieldErrors?.captcha?.[0]}
+        <div className={isContactForm ? "overflow-hidden rounded-xl border border-[var(--sandstone-navy)]/15 bg-[var(--sandstone-off-white)]" : "space-y-2.5 rounded-xl border border-[var(--sandstone-navy)]/12 bg-white/88 p-3.5 sm:p-4"}>
+          {!isContactForm && securityCheck}
+
+          {isContactForm ? (
+            <div className="space-y-1 px-3.5 pt-3.5 sm:px-4">
+              <h3 className="text-sm font-semibold text-[var(--sandstone-navy)]">
+                Contact preferences <span className="font-normal text-[var(--sandstone-charcoal)]">(optional)</span>
+              </h3>
+              <p id={id("phone-sms-notice")} className="text-xs leading-5 text-[var(--sandstone-charcoal)]/90">
+                {FORM_PHONE_SMS_NOTICE}
+              </p>
+              <button
+                type="button"
+                aria-expanded={smsExpanded}
+                aria-controls={`${formType}-sms-preferences`}
+                onClick={() => setSmsExpanded((prev) => !prev)}
+                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left text-sm font-semibold text-sandstone-navy transition hover:text-sandstone-bronze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sandstone-navy"
+              >
+                SMS preferences
+                <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform ${smsExpanded ? "rotate-180" : ""}`} />
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm leading-6 text-[var(--sandstone-charcoal)]/90">
+              <span>
+                Text updates are optional. Choose your preferences below.
+              </span>
+              <button
+                type="button"
+                aria-expanded={smsExpanded}
+                aria-controls={`${formType}-sms-preferences`}
+                onClick={() => setSmsExpanded((prev) => !prev)}
+                className="inline-flex min-h-11 items-center font-medium text-sandstone-navy underline underline-offset-2 hover:text-sandstone-bronze"
+              >
+                {smsExpanded
+                  ? "Hide SMS preferences"
+                  : "SMS preferences (optional)"}
+              </button>
             </div>
           )}
-
-          <div className="space-y-1.5">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--sandstone-navy)]">
-              Security Check
-            </p>
-
-            {turnstileSiteKey ? (
-              <TurnstileWidget
-                key={`${formType}-turnstile-${captchaVersion}`}
-                formType={formType}
-                siteKey={turnstileSiteKey}
-              />
-            ) : (
-              <p className="text-sm leading-5 text-red-700">
-                Security verification is temporarily unavailable. Please contact
-                us directly.
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm leading-6 text-[var(--sandstone-charcoal)]/90">
-            <span>
-              Text updates are optional. Choose your preferences below.
-            </span>
-            <button
-              type="button"
-              aria-expanded={smsExpanded}
-              aria-controls={`${formType}-sms-preferences`}
-              onClick={() => setSmsExpanded((prev) => !prev)}
-              className="inline-flex min-h-11 items-center font-medium text-sandstone-navy underline underline-offset-2 hover:text-sandstone-bronze"
-            >
-              {smsExpanded
-                ? "Hide SMS preferences"
-                : "SMS preferences (optional)"}
-            </button>
-          </div>
-
           <div
             id={`${formType}-sms-preferences`}
-            className={!smsExpanded ? "hidden" : ""}
+            className={!smsExpanded ? "hidden" : isContactForm ? "border-t border-[var(--sandstone-navy)]/10 px-3.5 pb-4 pt-3 sm:px-4" : ""}
           >
             <fieldset className="space-y-2.5">
               <legend className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--sandstone-navy)]">
@@ -433,14 +465,14 @@ export function LeadCaptureSection({
                 Both options are optional and do not block form submission.
               </p>
 
-              <div className="grid gap-2.5 md:grid-cols-2 md:gap-3">
+              <div className={isContactForm ? "grid gap-2.5" : "grid gap-2.5 md:grid-cols-2 md:gap-3"}>
                 <label className="flex h-full cursor-pointer items-start gap-3 rounded-lg border border-[var(--sandstone-navy)]/10 bg-[var(--sandstone-off-white)]/75 p-3 text-sm leading-6 text-[var(--sandstone-charcoal)]">
                   <input
                     type="checkbox"
                     name="acceptTransactionalSms"
                     value="on"
                     disabled={isPending}
-                    className="mt-0.5 h-4 w-4 rounded border-sandstone-brown/50 text-sandstone-navy focus:ring-sandstone-bronze"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-sandstone-brown/50 text-sandstone-navy focus:ring-sandstone-bronze"
                   />
                   <span>
                     <span className="block font-semibold text-[var(--sandstone-navy)]">
@@ -458,7 +490,7 @@ export function LeadCaptureSection({
                     name="acceptMarketingSms"
                     value="on"
                     disabled={isPending}
-                    className="mt-0.5 h-4 w-4 rounded border-sandstone-brown/50 text-sandstone-navy focus:ring-sandstone-bronze"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-sandstone-brown/50 text-sandstone-navy focus:ring-sandstone-bronze"
                   />
                   <span>
                     <span className="flex flex-wrap items-center gap-2 font-semibold text-[var(--sandstone-navy)]">
@@ -498,14 +530,19 @@ export function LeadCaptureSection({
               </p>
             </fieldset>
           </div>
+          {isContactForm && <PhoneCallPreference disabled={isPending} compact />}
         </div>
 
-        <PhoneCallPreference disabled={isPending} />
+        {isContactForm ? (
+          <div className="min-w-0 space-y-2">{securityCheck}</div>
+        ) : (
+          <PhoneCallPreference disabled={isPending} />
+        )}
 
         <Button
           type="submit"
           size="lg"
-          className="h-auto min-h-12 w-full whitespace-normal rounded-full text-center leading-6 bg-[var(--sandstone-sand-gold)] px-6 py-3 font-semibold uppercase tracking-wide text-[var(--sandstone-navy-deep)] transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)]"
+          className={isContactForm ? "h-auto min-h-12 w-full whitespace-normal rounded-xl bg-[var(--sandstone-navy)] px-5 py-3 text-center text-base font-semibold leading-6 text-white transition hover:bg-[var(--sandstone-navy-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)]" : "h-auto min-h-12 w-full whitespace-normal rounded-full text-center leading-6 bg-[var(--sandstone-sand-gold)] px-6 py-3 font-semibold uppercase tracking-wide text-[var(--sandstone-navy-deep)] transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)]"}
           disabled={isPending}
         >
           {isPending ? "Sending..." : ctaLabel}
@@ -576,7 +613,7 @@ export function LeadCaptureSection({
           <>
             {showHeader ? (
               <div className="text-center">
-                <HeadingTag className="font-heading text-3xl font-bold text-[var(--sandstone-navy)] md:text-4xl">
+                <HeadingTag className={isContactForm ? "font-heading text-2xl font-bold leading-tight text-[var(--sandstone-navy)] sm:text-3xl md:text-4xl" : "font-heading text-3xl font-bold text-[var(--sandstone-navy)] md:text-4xl"}>
                   {heading}
                 </HeadingTag>
                 <p className="mx-auto mt-3 max-w-2xl text-sm text-[var(--sandstone-charcoal)]/80">
@@ -598,7 +635,7 @@ export function LeadCaptureSection({
             <div
               className={
                 showAside
-                  ? `${showHeader ? "mt-8" : "mt-6"} grid gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(320px,0.82fr)] lg:items-start xl:gap-8`
+                  ? `${showHeader ? "mt-8" : "mt-6"} grid gap-6 ${isContactForm ? "lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]" : "lg:grid-cols-[minmax(0,1.08fr)_minmax(320px,0.82fr)]"} lg:items-start xl:gap-8`
                   : `${showHeader ? "mt-8" : "mt-6"} mx-auto max-w-2xl`
               }
             >

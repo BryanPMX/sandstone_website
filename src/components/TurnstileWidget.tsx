@@ -20,9 +20,11 @@ declare global {
 export function TurnstileWidget({
   siteKey,
   formType,
+  fitContainer = false,
 }: {
   siteKey: string;
   formType: string;
+  fitContainer?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -30,6 +32,9 @@ export function TurnstileWidget({
   useEffect(() => {
     let isCancelled = false;
     let pollId: number | null = null;
+    let currentSize: "normal" | "compact" | null = null;
+    const container = containerRef.current;
+    const getSize = () => fitContainer && container && container.clientWidth < 300 ? "compact" : "normal";
 
     const stopPolling = () => {
       if (pollId !== null) {
@@ -53,7 +58,9 @@ export function TurnstileWidget({
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
         theme: "light",
+        ...(fitContainer ? { size: getSize() } : {}),
       });
+      currentSize = getSize();
 
       stopPolling();
     };
@@ -66,8 +73,21 @@ export function TurnstileWidget({
       pollId = window.setInterval(renderWidget, 250);
     }
 
+    // Refit only when the container crosses the supported widget width.
+    // A widget that still fits keeps its existing verification token.
+    const observer = fitContainer && container && typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => {
+          if (isCancelled || !widgetIdRef.current || currentSize === getSize() || !window.turnstile?.remove) return;
+          window.turnstile.remove(widgetIdRef.current);
+          widgetIdRef.current = null;
+          renderWidget();
+        })
+      : null;
+    if (observer && container) observer.observe(container);
+
     return () => {
       isCancelled = true;
+      observer?.disconnect();
 
       window.removeEventListener("turnstile-ready", renderWidget);
 
@@ -78,7 +98,7 @@ export function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [formType, siteKey]);
+  }, [formType, siteKey, fitContainer]);
 
   return (
     <>
@@ -94,7 +114,7 @@ export function TurnstileWidget({
       <div
         ref={containerRef}
         data-turnstile-form={formType}
-        className="min-h-[65px]"
+        className="min-h-[65px] min-w-0"
       />
     </>
   );
