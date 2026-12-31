@@ -476,6 +476,7 @@ export function HeroSection({
                     <div className="inline-flex items-center rounded-full border border-[var(--sandstone-charcoal)]/18 bg-[var(--sandstone-off-white)] p-1">
                       <button
                         type="button"
+                        aria-pressed={filters.listingType === "active"}
                         onClick={() =>
                           setFilters((prev) => ({
                             ...prev,
@@ -483,7 +484,7 @@ export function HeroSection({
                             pricePreset: "any",
                           }))
                         }
-                        className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                        className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sandstone-navy)] ${
                           filters.listingType === "active"
                             ? "bg-[var(--sandstone-navy)] text-white shadow-[0_2px_8px_-2px_rgba(37,52,113,0.5)]"
                             : "text-[var(--sandstone-charcoal)] hover:bg-[var(--sandstone-navy)]/10"
@@ -493,6 +494,7 @@ export function HeroSection({
                       </button>
                       <button
                         type="button"
+                        aria-pressed={filters.listingType === "rental"}
                         onClick={() =>
                           setFilters((prev) => ({
                             ...prev,
@@ -500,7 +502,7 @@ export function HeroSection({
                             pricePreset: "any",
                           }))
                         }
-                        className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                        className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sandstone-navy)] ${
                           filters.listingType === "rental"
                             ? "bg-[var(--sandstone-navy)] text-white shadow-[0_2px_8px_-2px_rgba(37,52,113,0.5)]"
                             : "text-[var(--sandstone-charcoal)] hover:bg-[var(--sandstone-navy)]/10"
@@ -510,8 +512,8 @@ export function HeroSection({
                       </button>
                     </div>
 
-                    <div className="relative focus-within:outline-none">
-                      <div className="inline-flex h-9 items-center gap-0.5 rounded-full border border-[var(--sandstone-charcoal)]/14 bg-white px-4 text-[0.84rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_30px_-24px_rgba(17,24,61,0.56)] transition focus-within:border-[var(--sandstone-sand-gold)] focus-within:ring-2 focus-within:ring-[var(--sandstone-sand-gold)]/22">
+                    <div className="relative group">
+                      <div className="inline-flex h-9 items-center gap-0.5 rounded-full border border-[var(--sandstone-charcoal)]/14 bg-white px-4 text-[0.84rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_30px_-24px_rgba(17,24,61,0.56)] transition group-focus-within:ring-2 group-focus-within:ring-[var(--sandstone-navy)] group-focus-within:ring-offset-2">
                         <span>
                           {getSelectedOptionLabel(
                             priceOptions,
@@ -544,8 +546,8 @@ export function HeroSection({
                       </select>
                     </div>
 
-                    <div className="relative focus-within:outline-none">
-                      <div className="inline-flex h-9 items-center gap-0.5 rounded-full border border-[var(--sandstone-charcoal)]/14 bg-white px-4 text-[0.84rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_30px_-24px_rgba(17,24,61,0.56)] transition focus-within:border-[var(--sandstone-sand-gold)] focus-within:ring-2 focus-within:ring-[var(--sandstone-sand-gold)]/22">
+                    <div className="relative group">
+                      <div className="inline-flex h-9 items-center gap-0.5 rounded-full border border-[var(--sandstone-charcoal)]/14 bg-white px-4 text-[0.84rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_30px_-24px_rgba(17,24,61,0.56)] transition group-focus-within:ring-2 group-focus-within:ring-[var(--sandstone-navy)] group-focus-within:ring-offset-2">
                         <span>
                           {getSelectedOptionLabel(
                             PROPERTY_SEARCH_BED_OPTIONS,
@@ -578,8 +580,8 @@ export function HeroSection({
                       </select>
                     </div>
 
-                    <div className="relative focus-within:outline-none">
-                      <div className="inline-flex h-9 items-center gap-0.5 rounded-full border border-[var(--sandstone-charcoal)]/14 bg-white px-4 text-[0.84rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_30px_-24px_rgba(17,24,61,0.56)] transition focus-within:border-[var(--sandstone-sand-gold)] focus-within:ring-2 focus-within:ring-[var(--sandstone-sand-gold)]/22">
+                    <div className="relative group">
+                      <div className="inline-flex h-9 items-center gap-0.5 rounded-full border border-[var(--sandstone-charcoal)]/14 bg-white px-4 text-[0.84rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_30px_-24px_rgba(17,24,61,0.56)] transition group-focus-within:ring-2 group-focus-within:ring-[var(--sandstone-navy)] group-focus-within:ring-offset-2">
                         <span>
                           {getSelectedOptionLabel(
                             PROPERTY_SEARCH_BATH_OPTIONS,
@@ -671,6 +673,7 @@ export function HeroSection({
               <div className="col-span-2 inline-flex w-full items-center rounded-full border border-[var(--sandstone-charcoal)]/12 bg-white p-1 shadow-[0_14px_34px_-22px_rgba(0,0,0,0.6)]">
                 <button
                   type="button"
+                  aria-pressed={filters.listingType === "active"}
                   onClick={() =>
                     setFilters((prev) => ({
                       ...prev,
@@ -678,7 +681,7 @@ export function HeroSection({
                       pricePreset: "any",
                     }))
                   }
-                  className={`flex-1 rounded-full px-4 py-3 text-[0.95rem] font-medium transition ${
+                  className={`flex-1 rounded-full px-4 py-3 text-[0.95rem] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sandstone-navy)] ${
                     filters.listingType === "active"
                       ? "bg-[var(--sandstone-navy)] text-white shadow-[0_4px_14px_-6px_rgba(37,52,113,0.75)]"
                       : "text-[var(--sandstone-charcoal)] hover:bg-[var(--sandstone-navy)]/10"
@@ -688,6 +691,7 @@ export function HeroSection({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={filters.listingType === "rental"}
                   onClick={() =>
                     setFilters((prev) => ({
                       ...prev,
@@ -695,7 +699,7 @@ export function HeroSection({
                       pricePreset: "any",
                     }))
                   }
-                  className={`flex-1 rounded-full px-4 py-3 text-[0.95rem] font-medium transition ${
+                  className={`flex-1 rounded-full px-4 py-3 text-[0.95rem] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sandstone-navy)] ${
                     filters.listingType === "rental"
                       ? "bg-[var(--sandstone-navy)] text-white shadow-[0_4px_14px_-6px_rgba(37,52,113,0.75)]"
                       : "text-[var(--sandstone-charcoal)] hover:bg-[var(--sandstone-navy)]/10"
@@ -705,8 +709,8 @@ export function HeroSection({
                 </button>
               </div>
 
-              <div className="relative w-full focus-within:outline-none">
-                <div className="flex h-[50px] w-full items-center justify-between gap-1 rounded-full border border-[var(--sandstone-charcoal)]/12 bg-white px-5 text-[0.95rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_34px_-22px_rgba(0,0,0,0.6)] transition focus-within:border-[var(--sandstone-sand-gold)] focus-within:ring-2 focus-within:ring-[var(--sandstone-sand-gold)]/22">
+              <div className="relative group w-full">
+                <div className="flex h-[50px] w-full items-center justify-between gap-1 rounded-full border border-[var(--sandstone-charcoal)]/12 bg-white px-5 text-[0.95rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_34px_-22px_rgba(0,0,0,0.6)] transition group-focus-within:ring-2 group-focus-within:ring-[var(--sandstone-navy)] group-focus-within:ring-offset-2">
                   <span>
                     {filters.pricePreset === "any"
                       ? "Price"
@@ -741,8 +745,8 @@ export function HeroSection({
                 </select>
               </div>
 
-              <div className="relative w-full focus-within:outline-none">
-                <div className="flex h-[50px] w-full items-center justify-between gap-1 rounded-full border border-[var(--sandstone-charcoal)]/12 bg-white px-5 text-[0.95rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_34px_-22px_rgba(0,0,0,0.6)] transition focus-within:border-[var(--sandstone-sand-gold)] focus-within:ring-2 focus-within:ring-[var(--sandstone-sand-gold)]/22">
+              <div className="relative group w-full">
+                <div className="flex h-[50px] w-full items-center justify-between gap-1 rounded-full border border-[var(--sandstone-charcoal)]/12 bg-white px-5 text-[0.95rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_34px_-22px_rgba(0,0,0,0.6)] transition group-focus-within:ring-2 group-focus-within:ring-[var(--sandstone-navy)] group-focus-within:ring-offset-2">
                   <span>
                     {filters.bedsPreset === "any"
                       ? "Beds"
@@ -777,8 +781,8 @@ export function HeroSection({
                 </select>
               </div>
 
-              <div className="relative w-full focus-within:outline-none">
-                <div className="flex h-[50px] w-full items-center justify-between gap-1 rounded-full border border-[var(--sandstone-charcoal)]/12 bg-white px-5 text-[0.95rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_34px_-22px_rgba(0,0,0,0.6)] transition focus-within:border-[var(--sandstone-sand-gold)] focus-within:ring-2 focus-within:ring-[var(--sandstone-sand-gold)]/22">
+              <div className="relative group w-full">
+                <div className="flex h-[50px] w-full items-center justify-between gap-1 rounded-full border border-[var(--sandstone-charcoal)]/12 bg-white px-5 text-[0.95rem] font-medium text-[var(--sandstone-charcoal)] shadow-[0_14px_34px_-22px_rgba(0,0,0,0.6)] transition group-focus-within:ring-2 group-focus-within:ring-[var(--sandstone-navy)] group-focus-within:ring-offset-2">
                   <span>
                     {filters.bathsPreset === "any"
                       ? "Baths"
