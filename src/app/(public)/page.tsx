@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_ORIGIN } from "@/constants/seo";
 
 import { FeaturedListingsSection } from "@/components/sections/FeaturedListingsSection";
 import { BlogTeaserSection } from "@/components/sections/BlogTeaserSection";
@@ -22,6 +23,7 @@ export const revalidate = 600;
 const SHOW_LUXURY_BANNER = false;
 
 export const metadata = {
+  alternates: { canonical: `${SITE_ORIGIN}/` },
   title: "Sandstone Real Estate Group | Luxury Homes in El Paso, TX",
   description:
     "Explore luxury homes, military relocation services, and real estate opportunities in El Paso, Texas with Sandstone Real Estate Group. Buy, sell, and rent homes near Fort Bliss and across the Southwest.",
@@ -52,7 +54,7 @@ export default async function Home() {
             "@context": "https://schema.org",
             "@type": ["RealEstateAgent", "LocalBusiness"],
             name: "Sandstone Real Estate Group",
-            url: "https://sandstone.homes",
+            url: `${SITE_ORIGIN}/`,
             description:
               "Luxury real estate and military PCS specialist serving El Paso, Fort Bliss, Horizon City, Upper Valley, Canutillo, and Santa Teresa.",
             telephone: "+19152776707",
@@ -116,10 +118,14 @@ export default async function Home() {
             <picture>
               <source
                 media="(max-width: 768px)"
-                srcSet="/uploads/new_usa_banner-mobile@2x.webp"
+                srcSet="/uploads/new_usa_banner-mobile@1x.webp 375w, /uploads/new_usa_banner-mobile@2x.webp 750w"
+                sizes="100vw"
               />
               <img
                 src="/uploads/new_usa_banner.png"
+                width={2172}
+                height={213}
+                loading="lazy"
                 alt="Military PCS Specialist — start your move"
                 className="block h-auto w-full"
               />

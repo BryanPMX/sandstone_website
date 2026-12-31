@@ -136,6 +136,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.3,
     },
+    ...[
+      "/commercial-properties",
+      "/bah-calculator",
+      "/pcs-el-paso-checklist",
+      "/pcs/va-loan-guide",
+    ].map((path) => ({
+      url: `${baseUrl}${path}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     ...areaUrls,
     ...categoryUrls,
     ...blogPostUrls,

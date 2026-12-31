@@ -415,8 +415,11 @@ export function HeroSection({
             />
 
             <div className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-28 pt-28 text-center sm:px-8 lg:pb-14 lg:pt-[240px]">
+              <h1 className="mx-auto max-w-3xl font-heading text-4xl font-bold leading-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl">
+                Find Your Home in El Paso
+              </h1>
               <p
-                className="mx-auto mt-5 max-w-2xl text-lg font-medium leading-relaxed text-white sm:text-xl"
+                className="mx-auto mt-4 max-w-2xl text-lg font-medium leading-relaxed text-white sm:text-xl"
                 style={{ textShadow: "0 2px 8px rgba(0, 0, 0, 0.5)" }}
               >
                 Local guidance for buying, selling, and relocating.
@@ -437,7 +440,7 @@ export function HeroSection({
                           onChange={handleInputChange}
                           onFocus={loadGoogleMaps}
                           placeholder={SEARCH_PLACEHOLDER}
-                          className="h-[54px] w-full rounded-full border border-white bg-white pl-7 pr-14 font-heading text-[0.92rem] font-medium tracking-[0.01em] text-[var(--sandstone-charcoal)] placeholder:font-sans placeholder:text-[0.88rem] placeholder:font-normal placeholder:text-[var(--sandstone-charcoal)]/38 focus:border-[var(--sandstone-sand-gold)] focus:outline-none focus:ring-2 focus:ring-[var(--sandstone-sand-gold)]/28"
+                          className="h-[54px] w-full rounded-full border border-white bg-white pl-7 pr-14 font-heading text-[0.92rem] font-medium tracking-[0.01em] text-[var(--sandstone-charcoal)] placeholder:font-sans placeholder:text-[0.88rem] placeholder:font-normal placeholder:text-[var(--sandstone-charcoal)]/70 focus:border-[var(--sandstone-sand-gold)] focus:outline-none focus:ring-2 focus:ring-[var(--sandstone-sand-gold)]/28"
                           aria-label="Search by address or ZIP code"
                           autoComplete="off"
                         />
@@ -633,7 +636,7 @@ export function HeroSection({
                   value={searchValue}
                   onChange={handleInputChange}
                   onFocus={loadGoogleMaps}
-                  className="h-[76px] w-full rounded-full border border-white bg-white pl-7 pr-20 text-[0.98rem] text-[var(--sandstone-charcoal)] placeholder:text-[var(--sandstone-charcoal)]/45 focus:border-[var(--sandstone-sand-gold)] focus:outline-none focus:ring-2 focus:ring-[var(--sandstone-sand-gold)]/28"
+                  className="h-[76px] w-full rounded-full border border-white bg-white pl-7 pr-20 text-[0.98rem] text-[var(--sandstone-charcoal)] placeholder:text-[var(--sandstone-charcoal)]/70 focus:border-[var(--sandstone-sand-gold)] focus:outline-none focus:ring-2 focus:ring-[var(--sandstone-sand-gold)]/28"
                   aria-label="Search by address or ZIP code"
                   autoComplete="off"
                 />

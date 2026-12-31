@@ -18,11 +18,8 @@ export function FeaturedListingsSection({
     >
       <div className="container mx-auto max-w-6xl px-4">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-heading text-xl font-bold whitespace-nowrap text-[var(--sandstone-charcoal)] sm:whitespace-normal sm:text-3xl md:text-[2.15rem]">
-            <span className="sm:hidden">Homes Listed in El Paso, Tx</span>
-            <span className="hidden sm:inline">
-              Homes listed in El Paso Texas
-            </span>
+          <h2 className="font-heading text-xl font-bold text-[var(--sandstone-charcoal)] sm:text-3xl md:text-[2.15rem]">
+            Featured Properties in El Paso and Nearby Areas
           </h2>
           {searchQuery ? (
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-[var(--sandstone-charcoal)]/70 md:text-base">
@@ -44,7 +41,7 @@ export function FeaturedListingsSection({
             <Link
               href="/listings?page=1"
               prefetch={false}
-              className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[var(--sandstone-sand-gold)] px-7 py-3 text-sm font-semibold text-white transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)] focus-visible:ring-offset-2"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[var(--sandstone-sand-gold)] px-7 py-3 text-sm font-semibold text-[var(--sandstone-navy-deep)] transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sandstone-sand-gold)] focus-visible:ring-offset-2"
             >
               View all active listings
             </Link>

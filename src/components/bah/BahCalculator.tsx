@@ -127,7 +127,22 @@ export function BahCalculator() {
             </h2>
 
             <p className="mt-2 text-sm text-[var(--sandstone-charcoal)]/70">
-              Estimate your payment and compare it with your Fort Bliss BAH.
+              Estimate your principal and interest payment and compare it with
+              your estimated Fort Bliss BAH.
+            </p>
+
+            <p className="mt-4 rounded-xl bg-[var(--sandstone-off-white)] p-4 text-sm leading-6 text-[var(--sandstone-charcoal)]">
+              BAH figures shown are planning estimates, not verified current-year
+              rates. Check the{" "}
+              <a
+                href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/"
+                className="font-semibold text-[var(--sandstone-navy)] underline underline-offset-2"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                official Department of Defense BAH rate lookup
+              </a>{" "}
+              before making a housing decision.
             </p>
 
             <div className="mt-8 space-y-6">
@@ -246,7 +261,7 @@ export function BahCalculator() {
                           : "bg-red-100 text-red-700"
                       }`}
                     >
-                      {covered ? "Covered by BAH" : "Above BAH"}
+                      {covered ? "Principal & interest within estimated BAH" : "Principal & interest above estimated BAH"}
                     </span>
                   </div>
                 </div>

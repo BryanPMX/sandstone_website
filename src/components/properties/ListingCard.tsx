@@ -33,6 +33,7 @@ export function ListingCard({
   const bypassOptimization = shouldBypassNextImageOptimization(resolvedImageSrc);
   const isRental = resolvePropertyListingType(property) === "rental";
   const displayPrice = isRental ? `${property.price}/month` : property.price;
+  const squareFeet = property.sqft?.trim();
   const details = [
     property.beds != null && property.beds > 0
       ? `${property.beds} beds`
@@ -40,8 +41,8 @@ export function ListingCard({
     property.baths != null && property.baths > 0
       ? `${property.baths} baths`
       : null,
-    property.sqft 
-      ? `${property.sqft} sq ft`
+    squareFeet && !/^\*+$/.test(squareFeet)
+      ? `${squareFeet} sq ft`
       : null,
   ]
     .filter(Boolean)
